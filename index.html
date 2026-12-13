@@ -2,161 +2,1127 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Countries of the world together</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Hub</title>
+<meta name="claude:search" content="A game hub of small online party games played with a lobby code. Word Ladder is a co-op word chain game, Footballer Letters has players pick letters and name a footballer using as many as possible, first to 15 points, and Name Every Country is a timed world-map quiz like JetPunk. Bright cobalt, butter-yellow letter tiles and a pitch-green football board.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0f1f);--ink:light-dark(#121528,#eef0fb);--mute:light-dark(#646a85,#9aa1c2);--line:light-dark(#dfe2ee,#262c47);--slot:light-dark(#f2f4fa,#151a31);--band:light-dark(#1d3fd8,#1a2a8f);--hot:#ff5a36;--ok:light-dark(#e6ecff,#1d2756)}
+:root{color-scheme:light dark;--bg:light-dark(#f6f7fb,#0b1129);--card:light-dark(#fff,#151d3f);--ink:light-dark(#121736,#eef0ff);--soft:light-dark(#5a6189,#a6acd4);--line:light-dark(#dde1f0,#28315e);--blue:light-dark(#2346d8,#3b5cf0);--blue2:light-dark(#1a36ad,#2a47c9);--tile:#ffe27a;--tileink:#3a2a00;--coral:#ff6b4a;--pitch:light-dark(#178a4c,#14783f);--ok:#14a46c;--bad:light-dark(#d63a2b,#ff7a6b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.big{font-family:Archivo,Inter,sans-serif}
-button,input,select{font:inherit;font-size:16px}
-button{min-height:44px;padding:0 18px;border-radius:10px;border:0;cursor:pointer;font-weight:600}
-:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:10px 18px;font-weight:800;background:var(--blue);color:#fff}
+button:hover{filter:brightness(1.08)}button:disabled{opacity:.45;cursor:not-allowed;filter:none}
+button.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+button.warm{background:var(--coral);color:#fff}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+input,select{font-size:16px;min-height:44px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script>
+/* GitHub Pages version: online play runs browser-to-browser through PeerJS.
+   Whoever creates a lobby hosts it in their tab; if they close the tab, that lobby ends. */
+(()=>{
+if(window.claude&&window.claude.use)return;
+const PFX='ghub-v1-',lobbies=new Map();
+const keyOf=p=>p.split('/').slice(0,2).join('/');
+const peerId=k=>PFX+k.replace('/','-');
+const clone=o=>o==null?o:JSON.parse(JSON.stringify(o));
+const snap=(path,v)=>{const d=clone(v);return{exists:v!=null,id:path.split('/').pop(),data:()=>d}};
+function notify(L){for(const f of [...L.listeners])try{f()}catch(e){}}
+function dump(L){return [...L.store]}
+function broadcast(L){const m={t:'state',docs:dump(L)};for(const c of L.conns)if(c.open)try{c.send(m)}catch(e){}}
+function apply(L,op,path,data){
+  if(op==='set')L.store.set(path,clone(data));
+  else if(op==='update'){const cur=L.store.get(path);if(!cur)throw new Error('not-found');L.store.set(path,{...cur,...clone(data)})}
+  else if(op==='delete')L.store.delete(path);
+}
+function closeHost(L){setTimeout(()=>{try{L.peer.destroy()}catch(e){}},1500);lobbies.delete(L.key)}
+function host(key){
+  const L={key,host:true,store:new Map(),conns:[],listeners:new Set(),dead:false};
+  L.ready=new Promise((ok,no)=>{
+    const peer=new Peer(peerId(key));L.peer=peer;
+    peer.on('open',()=>ok(L));
+    peer.on('error',e=>{if(e.type==='unavailable-id'){lobbies.delete(key);no(new Error('code-taken'))}else if(!L.opened)no(e)});
+    peer.on('connection',conn=>{
+      conn.on('open',()=>{L.conns.push(conn);conn.send({t:'state',docs:dump(L)})});
+      conn.on('data',m=>{
+        if(!m||m.t!=='op')return;let ok=true,err='';
+        try{apply(L,m.op,m.path,m.data)}catch(e){ok=false;err=e.message}
+        try{conn.send({t:'ack',id:m.id,ok,err})}catch(e){}
+        broadcast(L);notify(L);
+        if(m.op==='delete'&&m.path===L.key)closeHost(L);
+      });
+      conn.on('close',()=>{L.conns=L.conns.filter(x=>x!==conn)});
+    });
+  }).then(L=>{L.opened=true;return L});
+  lobbies.set(key,L);return L.ready;
+}
+function join(key){
+  const L={key,host:false,store:new Map(),listeners:new Set(),pending:new Map(),n:0,dead:false};
+  L.ready=new Promise(ok=>{
+    let done=false;const fin=v=>{if(done)return;done=true;clearTimeout(t);if(!v){lobbies.delete(key);try{L.peer.destroy()}catch(e){}}ok(v)};
+    const t=setTimeout(()=>fin(null),10000);
+    const peer=new Peer();L.peer=peer;
+    peer.on('error',e=>fin(null));
+    peer.on('open',()=>{
+      const conn=peer.connect(peerId(key),{reliable:true});L.conn=conn;
+      conn.on('data',m=>{
+        if(m&&m.t==='state'){L.store=new Map(m.docs);notify(L);fin(L)}
+        else if(m&&m.t==='ack'){const p=L.pending.get(m.id);if(p){L.pending.delete(m.id);m.ok?p.ok():p.no(new Error(m.err||'failed'))}}
+      });
+      conn.on('close',()=>{L.dead=true;L.store=new Map();lobbies.delete(key);for(const p of L.pending.values())p.no(new Error('closed'));notify(L);try{peer.destroy()}catch(e){}});
+    });
+  });
+  lobbies.set(key,L);return L.ready;
+}
+async function get(key){const L=lobbies.get(key);if(L&&!L.dead)return L.ready.catch(()=>null);return join(key)}
+async function write(op,path,data){
+  const key=keyOf(path);let L=lobbies.get(key);
+  if((!L||L.dead)&&op==='set'&&path===key)L=await host(key);
+  else L=await get(key);
+  if(!L)throw new Error('lobby-not-found');
+  if(L.host){apply(L,op,path,data);broadcast(L);notify(L);if(op==='delete'&&path===key)closeHost(L);return}
+  const id=++L.n;
+  return new Promise((ok,no)=>{L.pending.set(id,{ok,no});setTimeout(()=>{if(L.pending.delete(id))no(new Error('timeout'))},10000);
+    try{L.conn.send({t:'op',id,op,path,data:clone(data)})}catch(e){L.pending.delete(id);no(e)}});
+}
+function watch(path,make,fn,onErr){
+  let stop=false,last=null,L=null;
+  const fire=()=>{if(stop)return;const s=make(L);const sig=JSON.stringify(s.sig);if(sig===last)return;last=sig;fn(s.snap)};
+  get(keyOf(path)).then(l=>{if(stop)return;L=l;if(!L){fire();return}L.listeners.add(fire);fire()}).catch(e=>onErr&&onErr(e));
+  return()=>{stop=true;if(L)L.listeners.delete(fire)};
+}
+const db={
+  doc:path=>({
+    get:async()=>{const L=await get(keyOf(path));return snap(path,L?L.store.get(path):null)},
+    set:d=>write('set',path,d),update:d=>write('update',path,d),delete:()=>write('delete',path),
+    onSnapshot:(fn,onErr)=>watch(path,L=>{const v=L&&!L.dead?L.store.get(path):null;return{sig:v,snap:snap(path,v)}},fn,onErr)
+  }),
+  collection:path=>{
+    const n=path.split('/').length+1;
+    const list=L=>L&&!L.dead?[...L.store].filter(([k])=>k.startsWith(path+'/')&&k.split('/').length===n).sort((a,b)=>a[0]<b[0]?-1:1):[];
+    return{
+      get:async()=>{const L=await get(keyOf(path));return{docs:list(L).map(([k,v])=>snap(k,v))}},
+      onSnapshot:(fn,onErr)=>watch(path,L=>{const r=list(L);return{sig:r,snap:{docs:r.map(([k,v])=>snap(k,v))}}},fn,onErr)
+    };
+  }
+};
+window.claude={use:async n=>n==='db'&&window.Peer?db:null};
+window.addEventListener('beforeunload',e=>{for(const L of lobbies.values())if(L.host&&L.conns&&L.conns.some(c=>c.open)){e.preventDefault();e.returnValue='';return}});
+})();
+</script>
 </head>
 <body>
 
 <style>
-header{background:var(--band);color:#fff;padding:28px 0 26px}
-header h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0 0 6px;font-weight:800}
-.sub{margin:0;color:#d6ddff;max-width:60ch}
-.top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:end;margin-top:22px}
-@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
-.score{display:flex;gap:28px;flex-wrap:wrap;align-items:baseline}
-.big{font-size:clamp(52px,9vw,88px);font-weight:800;line-height:1}
-.big small{font-size:.4em;color:#b8c3ff;font-weight:500}
-#clock.big{font-variant-numeric:tabular-nums}
-#clock.low{color:#ffb4a3}
-.lbl{font-size:13px;color:#c2cbff;display:block;margin-bottom:4px}
-.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-#guess{flex:1 1 260px;min-height:56px;font-size:20px;padding:0 16px;border-radius:12px;border:2px solid transparent;background:#fff;color:#121528}
-#guess:disabled{background:#c9d1fb;color:#5a6290}
-#guess.hit{border-color:var(--hot)}
-.go{background:var(--hot);color:#fff}
-.ghost{background:transparent;color:#fff;border:1.5px solid #8ea0ff}
-select{min-height:44px;border-radius:10px;padding:0 10px;border:0}
-.durl{display:inline-flex;align-items:center;gap:6px;color:#d6ddff}
-#dur{min-height:44px;width:5.5em;border-radius:10px;border:0;padding:0 10px}
-#me{min-height:44px;border-radius:10px;padding:0 12px;border:0;width:170px}
-.side{background:rgba(255,255,255,.08);border-radius:14px;padding:14px 16px}
-.side h2{font-size:15px;margin:0 0 8px;font-weight:800}
-#board{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-#board li{display:flex;justify-content:space-between;gap:8px}
-#board b{font-variant-numeric:tabular-nums}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
-#feed{font-size:14px;color:#d6ddff;margin-top:10px;min-height:1.5em}
-#status{font-size:14px;color:#d6ddff;margin-top:10px}
-#lobby{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:22px}
-#lobby .side p{margin:0 0 12px;color:#d6ddff;font-size:15px}
-#codeIn{min-height:56px;width:9ch;font:800 26px Archivo,sans-serif;letter-spacing:.15em;text-transform:uppercase;text-align:center;border-radius:12px;border:0;padding:0 10px}
-#lobbyMsg{color:#ffd0c4;font-size:14px;min-height:1.4em;margin-top:8px}
-.chip{display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,.12);border-radius:10px;padding:6px 8px 6px 14px;margin-top:14px;font-size:15px}
-.chip b{font:800 22px Archivo,sans-serif;letter-spacing:.12em}
-.chip button{min-height:36px;padding:0 12px;font-size:14px}
-#nameRow{display:flex;align-items:center;gap:8px;margin-top:14px}
+header{background:var(--blue);color:#fff}
+header .in{max-width:1240px;margin:auto;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{font-size:26px;cursor:pointer}
+header .crumb{opacity:.85;font-weight:700}
+header .sp{flex:1}
 </style>
-<header>
+<header><div class="in">
+  <h1 id="logo" tabindex="0" role="link">Game Hub</h1>
+  <span class="crumb" id="crumb"></span>
+  <span class="sp"></span>
+</div></header>
+
+<style>
+main{max-width:1240px;margin:auto;padding:24px 20px 60px}
+.hero{background:var(--blue);color:#fff;margin:-24px -20px 28px;padding:28px 20px 44px}
+.hero .in{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.hero h2{font-size:clamp(34px,6vw,52px)}
+.hero p{font-size:18px;max-width:34em;opacity:.92}
+@media(max-width:760px){.hero .in{grid-template-columns:minmax(0,1fr)}}
+.ladderart{display:grid;gap:8px;justify-items:center}
+.trow{display:flex;gap:6px;justify-content:center}
+.t{width:clamp(38px,9vw,56px);aspect-ratio:1;border-radius:10px;background:var(--tile);color:var(--tileink);display:grid;place-items:center;font:700 clamp(20px,4.6vw,30px) Fredoka,sans-serif;text-transform:uppercase;box-shadow:0 4px 0 #d8b23c}
+.t.ch{background:var(--coral);color:#fff;box-shadow:0 4px 0 #c4482e}
+.t.goal{background:#fff;color:var(--blue2);box-shadow:0 4px 0 #b9c4f5}
+.t.hit{outline:3px solid var(--ok);outline-offset:-3px}
+.t.ghost{background:transparent;box-shadow:inset 0 0 0 2px var(--line);color:var(--soft)}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.g{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.g h3{font-size:24px}.g p{margin:0;color:var(--soft)}
+.g .tag{align-self:flex-start;font-size:13px;font-weight:800;padding:2px 10px;border-radius:99px;background:var(--line);color:var(--soft)}
+.g.live{border-color:var(--blue)}.g.live .tag{background:var(--ok);color:#fff}
+.g button{margin-top:auto}
+</style>
+<main>
+<section id="v-home">
+  <div class="hero"><div class="in">
+    <div>
+      <h2>Small games, one room.</h2>
+      <p>Pick a game, share the code, play together. Three games so far: a co-op word ladder, a footballer letters battle and a race to name every country.</p>
+      <button class="warm" data-go="football">Play Footballer Letters</button>
+    </div>
+    <div class="ladderart" aria-hidden="true" id="heroArt"></div>
+  </div></div>
+  <h2 style="font-size:30px;margin-bottom:16px">Games</h2>
+  <div class="games" id="gameList"></div>
+</section>
+
+<style>
+.wl-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:800px){.wl-wrap{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.panel h2{font-size:28px}.panel h3{font-size:20px}
+.muted{color:var(--soft)}
+.field{display:flex;flex-direction:column;gap:6px;font-weight:700}
+.inline{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);padding:8px 14px}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff;box-shadow:none}
+.err{color:var(--bad);font-weight:800;min-height:1.4em;margin:0}
+.code{font:700 clamp(40px,9vw,64px)/1 Fredoka,sans-serif;letter-spacing:.12em;color:var(--blue)}
+.plist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.plist li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg);font-weight:700}
+.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font:600 15px Fredoka,sans-serif;flex:none}
+.pill{font-size:13px;font-weight:800;padding:1px 8px;border-radius:99px;background:var(--line);color:var(--soft)}
+.rules{margin:0;padding-left:20px;color:var(--soft)}
+</style>
+<section id="v-wl-menu" class="hide">
+  <div class="wl-wrap">
+    <div class="panel">
+      <h2>Word Ladder</h2>
+      <p class="muted" style="margin:0">Work together to turn the start word into the end word. Take turns changing one letter at a time, and every step must be a real word.</p>
+      <label class="field">Your name<input id="nm" maxlength="14" autocomplete="nickname" placeholder="e.g. Sam"></label>
+      <div class="field">Word length<div class="seg" id="segLen"><button data-v="3">3 letters</button><button data-v="4" aria-pressed="true">4 letters</button><button data-v="5">5 letters</button></div></div>
+      <div class="field">Difficulty<div class="seg" id="segDiff"><button data-v="easy">Easy</button><button data-v="medium" aria-pressed="true">Medium</button><button data-v="hard">Hard</button></div></div>
+      <div class="inline"><button id="btnCreate">Create online lobby</button><button class="alt" id="btnLocal">Pass-and-play on this device</button></div>
+      <p class="err" id="errCreate"></p>
+    </div>
+    <div class="panel">
+      <h2>Join a lobby</h2>
+      <label class="field">Game code<input id="codeIn" maxlength="5" autocomplete="off" placeholder="ABCDE" style="text-transform:uppercase;letter-spacing:.2em;font-weight:800"></label>
+      <div><button id="btnJoin">Join game</button></div>
+      <p class="err" id="errJoin"></p>
+      <h3>How it works</h3>
+      <ol class="rules">
+        <li>One player creates a lobby and shares the 5-letter code.</li>
+        <li>2 to 5 players join, then the host starts.</li>
+        <li>On your turn, change exactly one letter of the last word to make a new word.</li>
+        <li>Reach the end word as a team. Fewer moves is better.</li>
+      </ol>
+      <p class="muted" id="onlineNote" style="margin:0;font-size:14px">Connecting to online play…</p>
+    </div>
+  </div>
+</section>
+
+<section id="v-wl-lobby" class="hide">
+  <div class="wl-wrap">
+    <div class="panel" style="align-items:flex-start">
+      <span class="muted" style="font-weight:800">Game code</span>
+      <div class="code" id="lbCode"></div>
+      <div class="inline"><button class="alt" id="btnCopy">Copy code</button><span class="muted" id="copyMsg"></span></div>
+      <p class="muted" style="margin:0">Friends open this site, choose Word Ladder and enter the code. Keep this tab open while you play: the lobby lives in your browser.</p>
+      <div class="inline" id="lbSettings"><label class="field">Letters<select id="lbLen"><option>3</option><option>4</option><option>5</option></select></label><label class="field">Difficulty<select id="lbDiff"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label></div><p class="muted" id="lbSetTxt" style="margin:0;font-weight:700"></p>
+      <div class="inline" id="hostBox"><button id="btnStart">Start game</button><button class="alt" id="btnLeave">Leave</button></div>
+      <p class="err" id="errLobby"></p>
+    </div>
+    <div class="panel">
+      <h3 id="lbCount">Players</h3>
+      <ul class="plist" id="lbPlayers"></ul>
+    </div>
+  </div>
+</section>
+
+<style>
+.board{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.board{grid-template-columns:minmax(0,1fr)}}
+.ladder{display:flex;flex-direction:column;gap:10px;align-items:center;padding:22px 10px;background:var(--blue);border-radius:20px}
+.ladder .lbl{color:#fff;font-weight:800;font-size:13px;opacity:.85;margin-bottom:-4px}
+.ladder .who{color:#fff;font-size:13px;font-weight:700;opacity:.85;width:110px;text-align:right}
+.ladder .step{display:flex;align-items:center;gap:10px}
+.ladder .step .n{color:#fff;opacity:.7;font-weight:800;width:110px;text-align:left;font-size:13px}
+.ladder .dots{color:#fff;opacity:.6;font:700 20px Fredoka,sans-serif;letter-spacing:4px}
+@media(max-width:520px){.ladder .who,.ladder .step .n{width:auto;display:none}}
+.turnbox{font:600 22px Fredoka,sans-serif}
+.turnbox.me{color:var(--coral)}
+#wordIn{font:700 28px Fredoka,sans-serif;letter-spacing:.25em;text-transform:uppercase;width:100%;text-align:center}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stats div{background:var(--bg);border-radius:12px;padding:10px;text-align:center}
+.stats b{display:block;font:700 26px Fredoka,sans-serif;color:var(--blue)}
+.stats span{font-size:13px;color:var(--soft);font-weight:700}
+.feed{max-height:150px;overflow:auto;font-size:14px;color:var(--soft);display:flex;flex-direction:column-reverse;gap:2px}
+.win{background:var(--ok);color:#fff;border-radius:18px;padding:18px 20px}
+.win.lost{background:var(--coral)}
+.win h2{font-size:30px}
+</style>
+<section id="v-wl-game" class="hide">
+  <div class="board">
+    <div class="ladder" id="ladder" aria-live="polite"></div>
+    <div class="panel">
+      <div id="endBox" class="hide"></div>
+      <div id="playBox">
+        <div class="turnbox" id="turnTxt"></div>
+        <p class="muted" id="turnSub" style="margin:4px 0 12px"></p>
+        <form id="moveForm" class="inline" style="flex-direction:column;align-items:stretch">
+          <input id="wordIn" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your word">
+          <button id="btnPlay" type="submit">Play word</button>
+        </form>
+        <p class="err" id="errMove"></p>
+        <div class="inline">
+          <button class="alt" id="btnHint" type="button">Hint</button>
+          <button class="alt" id="btnUndo" type="button">Undo last word</button>
+          <button class="alt" id="btnPass" type="button">Pass</button>
+          <button class="alt hide" id="btnSkip" type="button">Skip their turn</button>
+        </div>
+        <p class="muted" id="hintTxt" style="margin:10px 0 0;font-weight:700"></p>
+        <div class="feed" id="feed" style="margin-top:10px"></div>
+      </div>
+      <div class="stats">
+        <div><b id="stMoves">0</b><span>moves</span></div>
+        <div><b id="stBest">–</b><span>best possible</span></div>
+        <div><b id="stLeft">–</b><span>steps to go</span></div>
+      </div>
+      <h3>Team</h3>
+      <ul class="plist" id="gPlayers"></ul>
+      <div class="inline"><button class="alt" id="btnGiveUp" type="button">Give up and reveal</button><button class="alt" id="btnExit" type="button">Exit to menu</button></div>
+    </div>
+  </div>
+</section>
+<style>
+.fb-letters{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:22px 12px;background:var(--pitch);border-radius:20px}
+.fb-letters figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.fb-letters figcaption{color:#fff;font-size:13px;font-weight:700;opacity:.9;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t.lit{background:var(--ok);color:#fff;box-shadow:0 4px 0 #0c7a4f}
+.t.q{background:rgba(255,255,255,.18);color:#fff;box-shadow:none}
+.az{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px}
+.az button{padding:0;min-height:48px;font:700 22px Fredoka,sans-serif;background:var(--tile);color:var(--tileink);box-shadow:0 3px 0 #d8b23c}
+.az button[aria-pressed=true]{background:var(--coral);color:#fff;box-shadow:0 3px 0 #c4482e}
+.sb{display:grid;gap:8px}
+.sb .r{display:grid;grid-template-columns:32px minmax(0,1fr) 44px;gap:10px;align-items:center;font-weight:700}
+.sb .bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.sb .bar i{display:block;height:100%;background:var(--pitch);border-radius:99px}
+.sb .nm{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.sb b{font:700 22px Fredoka,sans-serif;text-align:right}
+.res{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.res li{background:var(--bg);border-radius:14px;padding:12px 14px}
+.res .who{font-weight:800}
+.res .ans{font:600 22px Fredoka,sans-serif;margin:2px 0}
+.res .ans mark{background:var(--ok);color:#fff;border-radius:4px;padding:0 2px}
+.res .typed{font-size:14px;color:var(--soft)}
+.res .pts{float:right;font:700 26px Fredoka,sans-serif;color:var(--pitch)}
+.ok-box{background:light-dark(#e3f7ee,#12382a);border-radius:14px;padding:12px 14px;font-weight:700}
+</style>
+<section id="v-fb-menu" class="hide">
+  <div class="wl-wrap">
+    <div class="panel">
+      <h2>Footballer Letters</h2>
+      <p class="muted" style="margin:0">Everyone secretly picks a letter. When all letters are in, they are shown to everyone. Name a footballer whose name contains as many of those letters as you can. Each letter is 1 point, and the first to 15 points wins.</p>
+      <label class="field">Your name<input id="fbName" maxlength="14" autocomplete="nickname" placeholder="e.g. Sam"></label>
+      <div><button id="fbCreate">Create online lobby</button></div>
+      <p class="err" id="fbErrCreate"></p>
+    </div>
+    <div class="panel">
+      <h2>Join a lobby</h2>
+      <label class="field">Game code<input id="fbCodeIn" maxlength="5" autocomplete="off" placeholder="ABCDE" style="text-transform:uppercase;letter-spacing:.2em;font-weight:800"></label>
+      <div><button id="fbJoin">Join game</button></div>
+      <p class="err" id="fbErrJoin"></p>
+      <h3>Scoring</h3>
+      <ol class="rules">
+        <li>Letters from all players count, including your own. If two players pick the same letter, it counts twice, so the name needs that letter twice.</li>
+        <li>Spelling is checked only after you submit. Close misspellings are corrected to the real footballer's name.</li>
+        <li>A footballer can be used only once per game.</li>
+      </ol>
+      <p class="muted" id="fbNote" style="margin:0;font-size:14px">Connecting to online play…</p>
+    </div>
+  </div>
+</section>
+
+<section id="v-fb-lobby" class="hide">
+  <div class="wl-wrap">
+    <div class="panel" style="align-items:flex-start">
+      <span class="muted" style="font-weight:800">Game code</span>
+      <div class="code" id="fbLbCode"></div>
+      <div class="inline"><button class="alt" id="fbCopy">Copy code</button><span class="muted" id="fbCopyMsg"></span></div>
+      <p class="muted" style="margin:0">Friends open this site, choose Footballer Letters and enter the code. 2 to 6 players. Keep this tab open while you play: the lobby lives in your browser.</p>
+      <div class="inline"><button id="fbStart">Start game</button><button class="alt" id="fbLeave">Leave</button></div>
+      <p class="err" id="fbErrLobby"></p>
+    </div>
+    <div class="panel">
+      <h3 id="fbLbCount">Players</h3>
+      <ul class="plist" id="fbLbPlayers"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="v-fb-game" class="hide">
+  <div class="board">
+    <div style="display:grid;gap:18px">
+      <div class="fb-letters" id="fbTiles" aria-live="polite"></div>
+      <div class="panel" id="fbMain"></div>
+    </div>
+    <div class="panel">
+      <h3 id="fbRoundTxt">Round 1</h3>
+      <div class="sb" id="fbScores"></div>
+      <p class="muted" style="margin:0;font-size:14px">First to 15 points wins.</p>
+      <div class="inline"><button class="alt" id="fbExit" type="button">Exit to menu</button></div>
+    </div>
+  </div>
+</section>
+
+<style>
+
+#v-cq{--bg:light-dark(#ffffff,#0b0f1f);--ink:light-dark(#121528,#eef0fb);--mute:light-dark(#646a85,#9aa1c2);--line:light-dark(#dfe2ee,#262c47);--slot:light-dark(#f2f4fa,#151a31);--band:light-dark(#1d3fd8,#1a2a8f);--hot:#ff5a36;--ok:light-dark(#e6ecff,#1d2756)}
+
+
+#v-cq *{box-sizing:border-box;min-width:0}
+
+#v-cq [hidden]{display:none!important}
+
+#v-cq{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+
+#v-cq h1,#v-cq h2,#v-cq .big{font-family:Archivo,Inter,sans-serif}
+
+#v-cq button,#v-cq input,#v-cq select{font:inherit;font-size:16px}
+
+#v-cq button{min-height:44px;padding:0 18px;border-radius:10px;border:0;cursor:pointer;font-weight:600}
+
+#v-cq :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+
+#v-cq .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+@media (prefers-reduced-motion:reduce){#v-cq *,#v-cq *::before,#v-cq *::after{animation:none!important;transition:none!important}
+}
+
+
+#v-cq .cq-head{background:var(--band);color:#fff;padding:28px 0 26px}
+
+#v-cq .cq-head h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0 0 6px;font-weight:800}
+
+#v-cq .sub{margin:0;color:#d6ddff;max-width:60ch}
+
+#v-cq .top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:end;margin-top:22px}
+
+@media(max-width:820px){#v-cq .top{grid-template-columns:minmax(0,1fr)}
+}
+#v-cq .score{display:flex;gap:28px;flex-wrap:wrap;align-items:baseline}
+
+#v-cq .big{font-size:clamp(52px,9vw,88px);font-weight:800;line-height:1}
+
+#v-cq .big small{font-size:.4em;color:#b8c3ff;font-weight:500}
+
+#v-cq #cq-clock.big{font-variant-numeric:tabular-nums}
+
+#v-cq #cq-clock.low{color:#ffb4a3}
+
+#v-cq .lbl{font-size:13px;color:#c2cbff;display:block;margin-bottom:4px}
+
+#v-cq .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+
+#v-cq #cq-guess{flex:1 1 260px;min-height:56px;font-size:20px;padding:0 16px;border-radius:12px;border:2px solid transparent;background:#fff;color:#121528}
+
+#v-cq #cq-guess:disabled{background:#c9d1fb;color:#5a6290}
+
+#v-cq #cq-guess.hit{border-color:var(--hot)}
+
+#v-cq .go{background:var(--hot);color:#fff}
+
+#v-cq .ghost{background:transparent;color:#fff;border:1.5px solid #8ea0ff}
+
+#v-cq select{min-height:44px;border-radius:10px;padding:0 10px;border:0}
+
+#v-cq .durl{display:inline-flex;align-items:center;gap:6px;color:#d6ddff}
+
+#v-cq #cq-dur{min-height:44px;width:5.5em;border-radius:10px;border:0;padding:0 10px}
+
+#v-cq #cq-me{min-height:44px;border-radius:10px;padding:0 12px;border:0;width:170px}
+
+#v-cq .side{background:rgba(255,255,255,.08);border-radius:14px;padding:14px 16px}
+
+#v-cq .side h2{font-size:15px;margin:0 0 8px;font-weight:800}
+
+#v-cq #cq-board{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+
+#v-cq #cq-board li{display:flex;justify-content:space-between;gap:8px}
+
+#v-cq #cq-board b{font-variant-numeric:tabular-nums}
+
+#v-cq .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
+
+#v-cq #cq-feed{font-size:14px;color:#d6ddff;margin-top:10px;min-height:1.5em}
+
+#v-cq #cq-status{font-size:14px;color:#d6ddff;margin-top:10px}
+
+#v-cq #cq-lobby{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:22px}
+
+#v-cq #cq-lobby .side p{margin:0 0 12px;color:#d6ddff;font-size:15px}
+
+#v-cq #cq-codeIn{min-height:56px;width:9ch;font:800 26px Archivo,sans-serif;letter-spacing:.15em;text-transform:uppercase;text-align:center;border-radius:12px;border:0;padding:0 10px}
+
+#v-cq #cq-lobbyMsg{color:#ffd0c4;font-size:14px;min-height:1.4em;margin-top:8px}
+
+#v-cq .chip{display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,.12);border-radius:10px;padding:6px 8px 6px 14px;margin-top:14px;font-size:15px}
+
+#v-cq .chip b{font:800 22px Archivo,sans-serif;letter-spacing:.12em}
+
+#v-cq .chip button{min-height:36px;padding:0 12px;font-size:14px}
+
+#v-cq #cq-nameRow{display:flex;align-items:center;gap:8px;margin-top:14px}
+
+
+
+#v-cq #cq-bar{position:sticky;top:0;z-index:10;background:var(--band);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.18);border-top:1px solid rgba(255,255,255,.15)}
+
+#v-cq .barin{display:flex;align-items:center;gap:18px;padding-block:10px;flex-wrap:wrap}
+
+#v-cq .num{font:800 34px/1 Archivo,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+#v-cq .num small{font-size:.5em;color:#b8c3ff;font-weight:500}
+
+#v-cq .numl{font-size:12px;color:#c2cbff;display:block;margin-bottom:2px}
+
+#v-cq #cq-clock.low{color:#ffb4a3}
+
+#v-cq .gbox{flex:1 1 280px;position:relative}
+
+#v-cq #cq-guess{width:100%;min-height:52px;font-size:20px;padding:0 16px;border-radius:12px;border:2px solid transparent;background:#fff;color:#121528}
+
+#v-cq #cq-guess:disabled{background:#c9d1fb;color:#5a6290}
+
+#v-cq #cq-guess.hit{border-color:#12b886}
+
+#v-cq #cq-hint{position:absolute;left:0;right:0;top:100%;margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px}
+
+#v-cq #cq-hint:empty{display:none}
+
+#v-cq #cq-hint button{min-height:36px;padding:0 12px;font-size:15px;background:#fff;color:#121528;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+
+#v-cq #cq-hint button:first-of-type{background:#12b886;color:#fff}
+
+#v-cq #cq-hint span{background:rgba(18,21,40,.85);color:#fff;padding:6px 10px;border-radius:8px}
+
+
+
+#v-cq .cq-main{padding:28px 0 60px}
+
+#v-cq #cq-map{width:100%;aspect-ratio:2/1;display:block;border-radius:14px;margin-bottom:6px}
+
+#v-cq #cq-map .sea{fill:light-dark(#e8eeff,#101634);stroke:none}
+
+#v-cq #cq-map path,#v-cq #cq-map circle{fill:light-dark(#c3c9db,#2e365a);stroke:var(--bg);stroke-width:.5}
+
+#v-cq #cq-map .x{fill:light-dark(#dde1ec,#1b2240)}
+
+#v-cq #cq-map circle{stroke:var(--ink);stroke-width:1}
+
+#v-cq #cq-mapmsg{color:var(--mute);font-size:13px;margin:0 0 26px}
+
+#v-cq .conts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:start}
+
+@media(max-width:980px){#v-cq .conts{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:600px){#v-cq .conts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+#v-cq .colm{display:grid;gap:18px}
+
+#v-cq .cont{border:1px solid var(--line);background:var(--bg)}
+
+#v-cq .cont h2{background:var(--c);color:#fff;margin:0;font:600 15px/1.2 Inter,sans-serif;text-align:center;padding:10px 6px}
+
+#v-cq .cont h2 span{display:block;font-size:12px;font-weight:400;opacity:.85;margin-top:2px;font-variant-numeric:tabular-nums}
+
+#v-cq .s{min-height:34px;padding:6px 8px;border-top:1px solid var(--line);font-size:14px;line-height:1.25;display:flex;align-items:center;justify-content:center;text-align:center;gap:6px}
+
+#v-cq .s.f{color:light-dark(#0a8a1f,#5fe07c)}
+
+#v-cq .s.m{color:light-dark(#e00000,#ff6b6b)}
+
+#v-cq .s.new{animation:cqpop 1.2s ease-out}
+
+@keyframes cqpop{0%{background:light-dark(#c9f7d3,#16502a)}100%{}}
+#v-cq .s .dot{margin:0;flex:none;width:7px;height:7px}
+
+#v-cq .note{color:var(--mute);font-size:13px;margin-top:30px}
+
+
+#v-cq .cq-head{margin:-24px -20px 0;padding:28px 0 26px}
+#v-cq #cq-bar{margin:0 -20px}
+#v-cq .cq-main{padding:28px 0 20px}
+#v-cq .wrap{padding:0}
+#v-cq .cq-head .wrap,#v-cq #cq-bar .wrap{padding:0 20px}
+#v-cq input{border-width:0}
+#v-cq button{font-weight:600}
+</style>
+<section id="v-cq" class="hide"><div class="cq-head">
   <div class="wrap">
     <h1>Name every country, together</h1>
-    <p class="sub">Create a game and send your friends the code or the invite link. Everyone types into the same game from their own laptop, and correct answers show up for everyone instantly. No accounts needed.</p>
-    <div id="nameRow"><span class="lbl" style="margin:0">Your name</span><input id="me" maxlength="20" aria-label="Your name"></div>
-    <div id="lobby" hidden>
+    <p class="sub">Create a game and send your friends the code. Everyone types into the same game from their own device, and correct answers show up for everyone instantly.</p>
+    <div id="cq-nameRow"><span class="lbl" style="margin:0">Your name</span><input id="cq-me" maxlength="20" aria-label="Your name"></div>
+    <div id="cq-lobby" hidden>
       <div class="side">
         <h2>Start a new game</h2>
         <p>You'll get a 4-letter code to give your friends.</p>
-        <button class="go" id="create">Create game</button>
+        <div class="row" style="margin:0"><button class="go" id="cq-create">Create game</button><button class="ghost" id="cq-solo">Play solo</button></div>
       </div>
       <div class="side">
         <h2>Join a friend's game</h2>
         <p>Type the code they gave you.</p>
-        <div class="row" style="margin:0"><input id="codeIn" maxlength="4" autocomplete="off" aria-label="Game code" placeholder="ABCD"><button class="go" id="join">Join</button></div>
-        <div id="lobbyMsg"></div>
+        <div class="row" style="margin:0"><input id="cq-codeIn" maxlength="4" autocomplete="off" aria-label="Game code" placeholder="ABCD"><button class="go" id="cq-join">Join</button></div>
+        <div id="cq-lobbyMsg"></div>
       </div>
     </div>
     <div class="top">
       <div>
         <div class="row">
-          <button class="go" id="start">Start game</button>
-          <label class="durl"><input id="dur" type="number" min="0.5" max="180" step="any" value="15" inputmode="decimal" aria-label="Game length in minutes"> min</label>
-          <button class="ghost" id="giveup" hidden>Give up</button>
+          <button class="go" id="cq-start">Start game</button>
+          <label class="durl"><input id="cq-dur" type="number" min="0.5" max="180" step="any" value="15" inputmode="decimal" aria-label="Game length in minutes"> min</label>
+          <button class="ghost" id="cq-giveup" hidden>Give up</button>
                   </div>
-        <div id="codeBox" class="chip" hidden>Game code <b id="codeShow"></b><button class="ghost" id="copyCode">Copy invite link</button><button class="ghost" id="leave">Leave</button></div>
-        <div id="status">Connecting…</div>
+        <div id="cq-codeBox" class="chip" hidden>Game code <b id="cq-codeShow"></b><button class="ghost" id="cq-copyCode">Copy code</button><button class="ghost" id="cq-leave">Leave</button></div>
+        <div id="cq-status">Connecting…</div>
       </div>
       <div class="side">
         <h2>Who found what</h2>
-        <ul id="board"><li style="color:#c2cbff">No answers yet</li></ul>
-        <div id="feed"></div>
+        <ul id="cq-board"><li style="color:#c2cbff">No answers yet</li></ul>
+        <div id="cq-feed"></div>
       </div>
     </div>
   </div>
-</header>
+</div>
 
-<style>
-#bar{position:sticky;top:0;z-index:10;background:var(--band);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.18);border-top:1px solid rgba(255,255,255,.15)}
-.barin{display:flex;align-items:center;gap:18px;padding-block:10px;flex-wrap:wrap}
-.num{font:800 34px/1 Archivo,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
-.num small{font-size:.5em;color:#b8c3ff;font-weight:500}
-.numl{font-size:12px;color:#c2cbff;display:block;margin-bottom:2px}
-#clock.low{color:#ffb4a3}
-.gbox{flex:1 1 280px;position:relative}
-#guess{width:100%;min-height:52px;font-size:20px;padding:0 16px;border-radius:12px;border:2px solid transparent;background:#fff;color:#121528}
-#guess:disabled{background:#c9d1fb;color:#5a6290}
-#guess.hit{border-color:#12b886}
-#hint{position:absolute;left:0;right:0;top:100%;margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px}
-#hint:empty{display:none}
-#hint button{min-height:36px;padding:0 12px;font-size:15px;background:#fff;color:#121528;box-shadow:0 4px 12px rgba(0,0,0,.25)}
-#hint button:first-of-type{background:#12b886;color:#fff}
-#hint span{background:rgba(18,21,40,.85);color:#fff;padding:6px 10px;border-radius:8px}
-</style>
-<div id="bar">
+
+<div id="cq-bar">
   <div class="wrap barin">
-    <div><span class="numl">Found</span><span class="num" id="count">0<small> / 197</small></span></div>
+    <div><span class="numl">Found</span><span class="num" id="cq-count">0<small> / 197</small></span></div>
     <div class="gbox">
-      <input id="guess" placeholder="Press Start, then type a country" autocomplete="off" autocapitalize="off" spellcheck="false" disabled aria-label="Type a country">
-      <div id="hint" aria-live="polite"></div>
+      <input id="cq-guess" placeholder="Press Start, then type a country" autocomplete="off" autocapitalize="off" spellcheck="false" disabled aria-label="Type a country">
+      <div id="cq-hint" aria-live="polite"></div>
     </div>
-    <div><span class="numl">Time left</span><span class="num" id="clock">15:00</span></div>
+    <div><span class="numl">Time left</span><span class="num" id="cq-clock">15:00</span></div>
   </div>
 </div>
 
-<style>
-main{padding:28px 0 60px}
-#map{width:100%;aspect-ratio:2/1;display:block;border-radius:14px;margin-bottom:6px}
-#map .sea{fill:light-dark(#e8eeff,#101634);stroke:none}
-#map path,#map circle{fill:light-dark(#c3c9db,#2e365a);stroke:var(--bg);stroke-width:.5}
-#map .x{fill:light-dark(#dde1ec,#1b2240)}
-#map circle{stroke:var(--ink);stroke-width:1}
-#mapmsg{color:var(--mute);font-size:13px;margin:0 0 26px}
-.conts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:start}
-@media(max-width:980px){.conts{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:600px){.conts{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.colm{display:grid;gap:18px}
-.cont{border:1px solid var(--line);background:var(--bg)}
-.cont h2{background:var(--c);color:#fff;margin:0;font:600 15px/1.2 Inter,sans-serif;text-align:center;padding:10px 6px}
-.cont h2 span{display:block;font-size:12px;font-weight:400;opacity:.85;margin-top:2px;font-variant-numeric:tabular-nums}
-.s{min-height:34px;padding:6px 8px;border-top:1px solid var(--line);font-size:14px;line-height:1.25;display:flex;align-items:center;justify-content:center;text-align:center;gap:6px}
-.s.f{color:light-dark(#0a8a1f,#5fe07c)}
-.s.m{color:light-dark(#e00000,#ff6b6b)}
-.s.new{animation:pop 1.2s ease-out}
-@keyframes pop{0%{background:light-dark(#c9f7d3,#16502a)}100%{}}
-.s .dot{margin:0;flex:none;width:7px;height:7px}
-.note{color:var(--mute);font-size:13px;margin-top:30px}
-</style>
-<main class="wrap">
-  <svg id="map" role="img" aria-label="World map of found countries"></svg>
-  <p id="mapmsg">Loading the map… Tiny countries are shown as dots.</p>
-  <div class="conts" id="conts"></div>
+
+<div class="cq-main wrap">
+  <svg id="cq-map" role="img" aria-label="World map of found countries"></svg>
+  <p id="cq-mapmsg">Loading the map… Tiny countries are shown as dots.</p>
+  <div class="conts" id="cq-conts"></div>
   <p class="note">Spelling is forgiving: accents, "the", "St/Saint" and short names (UK, USA, DRC, Czech Republic, Ivory Coast…) all count. If you misspell a country, the closest match pops up under the box: press Enter or click it to take it. 197 countries: the 193 UN members plus Vatican City, Palestine, Kosovo and Taiwan.</p>
+</div>
+</section>
 </main>
 
-<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLORS=['#2346d8','#ff6b4a','#14a46c','#9b51e0','#e0a100'];
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const rid=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');
+let sp=null;try{sp=sessionStorage.getItem('gh_pid')}catch(e){}
+const me={id:sp||rid(12),name:store.get('gh_name')||''};try{sessionStorage.setItem('gh_pid',me.id)}catch(e){}
+
+/* ---------- hub ---------- */
+const GAMES=[
+  {id:'word-ladder',name:'Word Ladder',desc:'Co-op, 2–5 players online. Change one letter at a time to reach the target word.',live:true},
+  {id:'football',name:'Footballer Letters',desc:'2–6 players online. Everyone picks a letter, then name a footballer using as many as you can. First to 15 wins.',live:true},
+  {id:'countries',name:'Name Every Country',desc:'Race the clock to name all 197 countries together, solo or online, with a live world map.',live:true},
+];
+$('gameList').innerHTML=GAMES.map(g=>`<div class="g ${g.live?'live':''}"><span class="tag">Play now</span><h3>${g.name}</h3><p>${g.desc}</p>${g.live?`<button data-go="${g.id}">Play</button>`:''}</div>`).join('');
+$('heroArt').innerHTML=[['cold',-1],['cord',2],['card',1],['ward',0],['warm',3]].map(([w,c],i,a)=>`<div class="trow">${[...w].map((ch,j)=>`<div class="t ${i===a.length-1?'goal':j===c?'ch':''}">${ch}</div>`).join('')}</div>`).join('');
+
+const views=['v-home','v-wl-menu','v-wl-lobby','v-wl-game','v-fb-menu','v-fb-lobby','v-fb-game','v-cq'];let curView='';
+function show(v){if(v===curView)return;curView=v;views.forEach(x=>$(x).classList.toggle('hide',x!==v));$('crumb').textContent=v==='v-home'?'':v.startsWith('v-wl')?'/ Word Ladder':v.startsWith('v-fb')?'/ Footballer Letters':'/ Name Every Country';window.scrollTo(0,0)}
+function route(){const h=location.hash.slice(1);if(h==='word-ladder'){if(!L)show('v-wl-menu')}else if(h==='football'){if(!F)show('v-fb-menu');else fbRender()}else if(h==='countries'){show('v-cq')}else{leaveQuiet();if(F)fbLeave();show('v-home')}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){location.hash=b.dataset.go;route()}});
+$('logo').onclick=()=>{location.hash='home';route()};
+$('logo').onkeydown=e=>{if(e.key==='Enter')$('logo').click()};
+window.addEventListener('hashchange',route);
+
+/* ---------- words ---------- */
+const W={};let wordsReady=fetch('words.json').then(r=>r.json()).then(d=>{for(const k in d){W[k]={v:new Set(d[k].v.split(' ')),c:new Set(d[k].c.split(' ')),k:d[k].k.split(' ')}}}).catch(()=>{$('errCreate').textContent='Could not load the word list. Refresh to try again.'});
+const AB='abcdefghijklmnopqrstuvwxyz';
+function nbrs(w,S){const o=[];for(let i=0;i<w.length;i++)for(const c of AB){if(c===w[i])continue;const x=w.slice(0,i)+c+w.slice(i+1);if(S.has(x))o.push(x)}return o}
+function bfs(a,b,S){if(a===b)return[a];const par=new Map([[a,null]]),q=[a];while(q.length){const u=q.shift();for(const v of nbrs(u,S)){if(par.has(v))continue;par.set(v,u);if(v===b){const p=[v];let x=u;while(x!==null){p.push(x);x=par.get(x)}return p.reverse()}q.push(v)}}return null}
+const RANGE={easy:[3,4],medium:[5,6],hard:[7,12]};
+function makePuzzle(len,diff){
+  const D=W[len],S=D.c;let [lo,hi]=RANGE[diff];
+  for(let tries=0;tries<200;tries++){
+    if(tries===120){lo=Math.max(2,lo-1);hi+=2}
+    const s=D.k[Math.floor(Math.random()*D.k.length)];
+    const dist=new Map([[s,0]]),par=new Map([[s,null]]),q=[s];
+    while(q.length){const u=q.shift();const d=dist.get(u);if(d>=hi)continue;for(const v of nbrs(u,S)){if(!dist.has(v)){dist.set(v,d+1);par.set(v,u);q.push(v)}}}
+    const core=new Set(D.k);const cand=[...dist].filter(([w,d])=>d>=lo&&d<=hi&&core.has(w));
+    if(!cand.length)continue;
+    const e=cand[Math.floor(Math.random()*cand.length)][0];const p=[];let x=e;while(x!==null){p.push(x);x=par.get(x)}
+    p.reverse();const sp=bfs(s,e,D.v);
+    return{start:s,end:e,optimal:p,best:sp?sp.length-1:p.length-1};
+  }
+  return null;
+}
+
+/* ---------- state ---------- */
+let db=null,L=null,P=[],mode=null,code=null,unsub=[],timer=null,myHint=false;
+let opts={len:'4',diff:'medium'};
+$('btnCreate').disabled=$('btnJoin').disabled=true;
+$('nm').value=me.name;
+function seg(id,key){$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;opts[key]=b.dataset.v;[...$(id).children].forEach(x=>x.setAttribute('aria-pressed',x===b))}}
+seg('segLen','len');seg('segDiff','diff');
+function needName(errEl){const n=$('nm').value.trim();if(!n){$(errEl).textContent='Type your name first.';$('nm').focus();return null}me.name=n;store.set('gh_name',n);return n}
+
+(async()=>{
+  try{db=await (window.claude?.use?.('db')??null)}catch(e){db=null}
+  $('btnCreate').disabled=$('btnJoin').disabled=!db;
+  $('onlineNote').textContent=db?'Online play is ready.':'Couldn’t load the multiplayer library, so only pass-and-play works.';
+  if(!db){$('btnCreate').disabled=true;$('btnJoin').disabled=true}
+  $('fbCreate').disabled=$('fbJoin').disabled=!db;
+  $('fbNote').textContent=db?'Online play is ready.':'Couldn’t load the multiplayer library. Check your internet connection.';
+})();
+
+function clearSubs(){unsub.forEach(f=>{try{f()}catch(e){}});unsub=[];clearInterval(timer)}
+const lobbyRef=c=>db.doc('lobbies/'+c);
+const playersCol=c=>db.collection('lobbies/'+c+'/players');
+
+/* commit a change to the shared lobby */
+async function commit(patch){
+  if(mode==='local'){L={...L,...patch};render();return}
+  try{await lobbyRef(code).update(patch)}catch(e){$('errMove').textContent='Could not save that move. Check your connection.';$('errLobby').textContent='Could not save. Check your internet connection.'}
+}
+
+/* ---------- create / join ---------- */
+$('btnCreate').onclick=async()=>{
+  $('errCreate').textContent='';if(!needName('errCreate'))return;await wordsReady;
+  $('btnCreate').disabled=true;
+  try{
+    let c;for(let i=0;i<8;i++){c=Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');const s=await lobbyRef(c).get();if(!s.exists)break;c=null}
+    if(!c)throw new Error('busy');
+    const pz=makePuzzle(opts.len,opts.diff);
+    await lobbyRef(c).set({code:c,host:me.id,status:'waiting',len:+opts.len,diff:opts.diff,...pz,ladder:[],order:[],names:{},turn:0,turnAt:0,moves:0,hints:0,undos:0,log:[],created:Date.now()});
+    await db.doc('lobbies/'+c+'/players/'+me.id).set({id:me.id,name:me.name,joined:Date.now()});
+    enterOnline(c);
+  }catch(e){$('errCreate').textContent='Could not create a lobby. Check your internet connection and try again.'}
+  $('btnCreate').disabled=false;
+};
+$('codeIn').oninput=()=>{$('codeIn').value=$('codeIn').value.toUpperCase().replace(/[^A-Z]/g,'')};
+$('codeIn').onkeydown=e=>{if(e.key==='Enter')$('btnJoin').click()};
+$('btnJoin').onclick=async()=>{
+  $('errJoin').textContent='';const c=$('codeIn').value.trim();
+  if(c.length!==5){$('errJoin').textContent='Codes are 5 letters.';return}
+  if(!needName('errJoin'))return;await wordsReady;$('btnJoin').disabled=true;
+  try{
+    const s=await lobbyRef(c).get();
+    if(!s.exists){$('errJoin').textContent='No lobby with that code. Check the letters, and make sure the host still has the page open.';}
+    else{
+      const d=s.data();const ps=await playersCol(c).get();const ids=ps.docs.map(x=>x.data().id);
+      if(d.status!=='waiting'&&!d.order.includes(me.id)){$('errJoin').textContent='That game has already started.'}
+      else if(ids.length>=5&&!ids.includes(me.id)){$('errJoin').textContent='That lobby is full (5 players).'}
+      else{
+        if(!ids.includes(me.id))await db.doc('lobbies/'+c+'/players/'+me.id).set({id:me.id,name:me.name,joined:Date.now()});
+        enterOnline(c);
+      }
+    }
+  }catch(e){$('errJoin').textContent='Could not join. Check your internet connection and try again.'}
+  $('btnJoin').disabled=!db;
+};
+function enterOnline(c){
+  clearSubs();mode='online';code=c;L=null;P=[];
+  const t=setTimeout(()=>{if(!L)$('errLobby').textContent='Still connecting…'},10000);
+  unsub.push(lobbyRef(c).onSnapshot(s=>{clearTimeout(t);if(!s.exists){L=null;show('v-wl-menu');$('errJoin').textContent='That lobby was closed.';clearSubs();return}L=s.data();render()},()=>{$('errLobby').textContent='Lost connection to the lobby.'}));
+  unsub.push(playersCol(c).onSnapshot(s=>{P=s.docs.map(d=>d.data()).sort((a,b)=>a.joined-b.joined);render()}));
+  timer=setInterval(tick,1000);
+}
+
+/* ---------- local pass-and-play ---------- */
+$('btnLocal').onclick=async()=>{
+  $('errCreate').textContent='';await wordsReady;
+  const n=needName('errCreate');if(!n)return;
+  clearSubs();mode='local';code='LOCAL';
+  P=[{id:me.id,name:n,joined:0}];
+  L={code:'LOCAL',host:me.id,status:'waiting',len:+opts.len,diff:opts.diff,...makePuzzle(opts.len,opts.diff),ladder:[],order:[],names:{},turn:0,turnAt:0,moves:0,hints:0,undos:0,log:[],created:Date.now()};
+  render();
+};
+
+/* ---------- lobby ---------- */
+$('btnCopy').onclick=async()=>{try{await navigator.clipboard.writeText(code);$('copyMsg').textContent='Copied'}catch(e){$('copyMsg').textContent='Select and copy the code above'}};
+$('btnLeave').onclick=async()=>{await leave();show('v-wl-menu')};
+async function leave(){
+  if(mode==='online'&&code&&db){
+    try{if(L&&L.status==='waiting'){
+      if(L.host===me.id){const ps=await playersCol(code).get();for(const d of ps.docs)await db.doc('lobbies/'+code+'/players/'+d.data().id).delete();await lobbyRef(code).delete()}
+      else await db.doc('lobbies/'+code+'/players/'+me.id).delete();
+    }}catch(e){}
+  }
+  clearSubs();L=null;P=[];mode=null;code=null;
+}
+function leaveQuiet(){if(L)leave()}
+$('btnStart').onclick=async()=>{
+  if(mode==='local'){
+    const names=[...$('lbPlayers').querySelectorAll('input')].map(i=>i.value.trim()).filter(Boolean);
+    if(names.length<2){$('errLobby').textContent='Add at least 2 players.';return}
+    const order=names.map((_,i)=>'p'+i);const nm={};order.forEach((id,i)=>nm[id]=names[i]);me.local=true;
+    L={...L,order,names:nm};
+  }else{
+    if(P.length<2){$('errLobby').textContent='You need at least 2 players.';return}
+    const ps=P.slice(0,5);const nm={};ps.forEach(p=>nm[p.id]=p.name);L={...L,order:ps.map(p=>p.id),names:nm};
+  }
+  myHint=false;
+  await commit({status:'playing',order:L.order,names:L.names,ladder:[{w:L.start,by:null}],turn:0,turnAt:Date.now(),moves:0,hints:0,undos:0,log:[]});
+};
+$('lbPlayers').addEventListener('click',e=>{
+  if(mode!=='local')return;
+  if(e.target.id==='addP'){if(P.length<5){P.push({id:'x'+P.length,name:'',joined:P.length});localNames();render()}}
+  const r=e.target.closest('[data-rm]');if(r){localNames();P.splice(+r.dataset.rm,1);render()}
+});
+function localNames(){const ins=[...$('lbPlayers').querySelectorAll('input')];ins.forEach((i,k)=>{if(P[k])P[k].name=i.value})}
+
+/* ---------- game actions ---------- */
+const cur=()=>L.ladder[L.ladder.length-1].w;
+const used=()=>new Set(L.ladder.map(x=>x.w));
+const isMyTurn=()=>L&&L.status==='playing'&&(mode==='local'||L.order[L.turn]===me.id);
+const nextTurn=()=>(L.turn+1)%L.order.length;
+function logLine(t){return[...(L.log||[]).slice(-29),t]}
+const whoNow=()=>L.names[L.order[L.turn]]||'Someone';
+
+$('moveForm').onsubmit=async e=>{
+  e.preventDefault();if(!isMyTurn())return;
+  const w=$('wordIn').value.trim().toLowerCase(),c=cur(),err=$('errMove');err.textContent='';
+  if(w.length!==L.len){err.textContent=`Words must have ${L.len} letters.`;return}
+  if(!/^[a-z]+$/.test(w)){err.textContent='Letters only.';return}
+  let diff=0;for(let i=0;i<w.length;i++)if(w[i]!==c[i])diff++;
+  if(diff===0){err.textContent='That is the same word.';return}
+  if(diff>1){err.textContent='Change exactly one letter. Letters stay in place.';return}
+  if(!W[L.len].v.has(w)&&w!==L.end){err.textContent=`"${w.toUpperCase()}" is not in the word list.`;return}
+  if(used().has(w)){err.textContent='That word is already on the ladder.';return}
+  const by=L.order[L.turn];
+  const ladder=[...L.ladder,myHint?{w,by,h:true}:{w,by}];const won=w===L.end;
+  $('wordIn').value='';$('hintTxt').textContent='';
+  const patch={ladder,moves:L.moves+1,turn:nextTurn(),turnAt:Date.now(),log:logLine(`${L.names[by]} played ${w.toUpperCase()}`)};
+  if(myHint)patch.hints=(L.hints||0)+1;myHint=false;
+  if(won)patch.status='won';
+  await commit(patch);
+};
+$('btnHint').onclick=()=>{
+  if(!isMyTurn())return;
+  const S=new Set(W[L.len].v);S.add(L.end);used().forEach(w=>{if(w!==cur())S.delete(w)});
+  const p=bfs(cur(),L.end,S);
+  if(!p){$('hintTxt').textContent='No route from here without reusing words. Try Undo.';return}
+  const nx=p[1];let pos=0;for(let i=0;i<nx.length;i++)if(nx[i]!==cur()[i])pos=i;
+  $('hintTxt').textContent=myHint?`Try ${nx.toUpperCase()}.`:`Try changing letter ${pos+1}. Press Hint again for the word.`;
+  myHint=true;
+};
+$('btnUndo').onclick=async()=>{
+  if(!isMyTurn()||L.ladder.length<2)return;const by=L.order[L.turn];
+  await commit({ladder:L.ladder.slice(0,-1),moves:L.moves+1,undos:(L.undos||0)+1,turn:nextTurn(),turnAt:Date.now(),log:logLine(`${L.names[by]} removed ${cur().toUpperCase()}`)});
+};
+$('btnPass').onclick=async()=>{if(!isMyTurn())return;myHint=false;$('hintTxt').textContent='';await commit({turn:nextTurn(),turnAt:Date.now(),log:logLine(`${whoNow()} passed`)})};
+$('btnSkip').onclick=async()=>{if(!L||L.status!=='playing')return;await commit({turn:nextTurn(),turnAt:Date.now(),log:logLine(`${whoNow()} was skipped`)})};
+$('btnGiveUp').onclick=async()=>{if(!L||L.status!=='playing')return;if($('btnGiveUp').dataset.sure!=='1'){$('btnGiveUp').dataset.sure='1';$('btnGiveUp').textContent='Tap again to give up';setTimeout(()=>{$('btnGiveUp').dataset.sure='';$('btnGiveUp').textContent='Give up and reveal'},3000);return}await commit({status:'gaveup',log:logLine(`${L.names[me.id]||'The team'} gave up`)})};
+$('btnExit').onclick=async()=>{await leave();show('v-wl-menu')};
+document.addEventListener('click',async e=>{
+  if(e.target.id==='btnAgain'){await wordsReady;const pz=makePuzzle(String(L.len),L.diff);myHint=false;await commit({...pz,status:'playing',ladder:[{w:pz.start,by:null}],turn:0,turnAt:Date.now(),moves:0,hints:0,undos:0,log:[]})}
+  if(e.target.id==='btnNewSettings'){await commit({status:'waiting',ladder:[]})}
+});
+
+/* ---------- render ---------- */
+function av(name,i){return`<span class="av" style="background:${COLORS[i%5]}">${esc((name||'?')[0].toUpperCase())}</span>`}
+function tiles(w,ref,cls=''){return[...w].map((ch,i)=>`<div class="t ${cls} ${ref&&ref[i]!==ch?'ch':''}">${esc(ch)}</div>`).join('')}
+function render(){
+  if(!L){return}
+  if(L.status==='waiting')renderLobby();else renderGame();
+}
+function renderLobby(){
+  show('v-wl-lobby');
+  const host=L.host===me.id;
+  $('lbCode').textContent=mode==='local'?'SOLO':L.code;
+  $('btnCopy').parentElement.classList.toggle('hide',mode==='local');
+  $('lbSettings').classList.toggle('hide',!host);$('lbLen').value=String(L.len);$('lbDiff').value=L.diff;
+  $('lbSetTxt').textContent=`${L.len} letters · ${L.diff[0].toUpperCase()+L.diff.slice(1)}`+(host?'':' (the host picks these)');
+  if(mode==='local'){
+    localNames();
+    $('lbCount').textContent=`Players on this device (${P.length}/5)`;
+    const ae=document.activeElement;const fi=ae&&ae.dataset?ae.dataset.i:null;
+    $('lbPlayers').innerHTML=P.map((p,i)=>`<li>${av(p.name||'?',i)}<input data-i="${i}" value="${esc(p.name)}" placeholder="Player ${i+1}" maxlength="14" style="flex:1">${i>0?`<button class="alt" data-rm="${i}" aria-label="Remove">✕</button>`:''}</li>`).join('')+(P.length<5?`<li><button class="alt" id="addP">Add player</button></li>`:'');
+    if(fi!=null){const el=$('lbPlayers').querySelector(`[data-i="${fi}"]`);if(el)el.focus()}
+    $('btnStart').disabled=false;$('btnStart').classList.remove('hide');
+  }else{
+    $('lbCount').textContent=`Players (${P.length}/5)`;
+    $('lbPlayers').innerHTML=P.map((p,i)=>`<li>${av(p.name,i)}<span style="flex:1">${esc(p.name)}</span>${p.id===L.host?'<span class="pill">Host</span>':''}${p.id===me.id?'<span class="pill">You</span>':''}</li>`).join('')||'<li class="muted">Waiting for players…</li>';
+    $('btnStart').classList.toggle('hide',!host);
+    $('btnStart').disabled=P.length<2||P.length>5;
+    $('btnStart').textContent=P.length<2?'Waiting for 2+ players':'Start game';
+    if(!host)$('errLobby').textContent='Waiting for the host to start…';else if($('errLobby').textContent.startsWith('Waiting'))$('errLobby').textContent='';
+  }
+}
+let lastLen=-1;
+function renderGame(){
+  show('v-wl-game');
+  const lad=L.ladder||[];const c=lad.length?lad[lad.length-1].w:L.start;
+  // ladder
+  let h=`<span class="lbl">START</span>`;
+  lad.forEach((s,i)=>{const prev=i?lad[i-1].w:null;const pi=L.order.indexOf(s.by);
+    h+=`<div class="step"><span class="who">${s.by?esc(L.names[s.by]||''):''}</span><div class="trow">${[...s.w].map((ch,j)=>`<div class="t ${prev&&prev[j]!==ch?'ch':''} ${s.w!==L.end&&ch===L.end[j]?'hit':''} ${s.w===L.end?'goal':''}">${esc(ch)}</div>`).join('')}</div><span class="n">${i?'#'+i:''}${s.h?' · hint':''}</span></div>`});
+  if(L.status==='playing'){h+=`<div class="dots">⋮</div>`}
+  if(c!==L.end){h+=`<span class="lbl">TARGET</span><div class="trow">${[...L.end].map(ch=>`<div class="t goal">${esc(ch)}</div>`).join('')}</div>`}
+  $('ladder').innerHTML=h;
+  // stats
+  const best=L.best||(L.optimal||[]).length-1;
+  $('stMoves').textContent=L.moves||0;$('stBest').textContent=best>0?best:'–';
+  const S=new Set(W[L.len]?.v||[]);S.add(L.end);
+  const p=bfs(c,L.end,S);$('stLeft').textContent=c===L.end?'0':p?p.length-1:'?';
+  // players
+  $('gPlayers').innerHTML=L.order.map((id,i)=>{const n=lad.filter(s=>s.by===id).length;return`<li>${av(L.names[id],i)}<span style="flex:1">${esc(L.names[id])}</span>${L.status==='playing'&&L.turn===i?'<span class="pill" style="background:var(--coral);color:#fff">Turn</span>':''}${id===me.id&&mode!=='local'?'<span class="pill">You</span>':''}<span class="pill">${n} word${n===1?'':'s'}</span></li>`}).join('');
+  // play / end
+  const playing=L.status==='playing';
+  $('playBox').classList.toggle('hide',!playing);$('endBox').classList.toggle('hide',playing);
+  $('btnGiveUp').classList.toggle('hide',!playing);
+  if(playing){
+    const mine=isMyTurn();
+    $('turnTxt').textContent=mode==='local'?`${whoNow()}'s turn`:mine?'Your turn':`${whoNow()}'s turn`;
+    $('turnTxt').classList.toggle('me',mine);
+    $('turnSub').textContent=`Change one letter of ${c.toUpperCase()} to get closer to ${L.end.toUpperCase()}.`;
+    ['wordIn','btnPlay','btnHint','btnPass'].forEach(x=>$(x).disabled=!mine);
+    $('btnUndo').disabled=!mine||lad.length<2;
+    if(lad.length!==lastLen||mine){if(mine&&lad.length!==lastLen){$('wordIn').value=c.toUpperCase();setTimeout(()=>{$('wordIn').focus();$('wordIn').select()},30)}}
+    if(!mine){$('wordIn').value='';$('errMove').textContent='';$('hintTxt').textContent=''}
+    lastLen=lad.length;
+    $('feed').innerHTML=(L.log||[]).slice(-6).map(t=>`<div>${esc(t)}</div>`).join('');
+    tick();
+  }else{
+    lastLen=-1;const won=L.status==='won';const steps=lad.length-1;
+    const rating=!won?'':steps<=best?'Perfect: you matched the shortest route!':steps<=best+2?'Great teamwork, very close to the best route.':'Solved! Can you find a shorter route next time?';
+    $('endBox').innerHTML=`<div class="win ${won?'':'lost'}"><h2>${won?'Ladder complete!':'Puzzle revealed'}</h2><p style="margin:6px 0 0">${won?`${steps} words in ${L.moves} moves. ${rating}`:'One shortest route was:'}</p>${won?'':`<p style="font:600 20px Fredoka,sans-serif;margin:6px 0 0">${(L.optimal||[]).map(w=>esc(w.toUpperCase())).join(' → ')}</p>`}</div>${won&&steps>best?`<p class="muted" style="margin:10px 0 0">Shortest route: ${(L.optimal||[]).map(w=>esc(w.toUpperCase())).join(' → ')}</p>`:''}${L.host===me.id||mode==='local'?`<div class="inline" style="margin-top:12px"><button id="btnAgain">Play again</button><button class="alt" id="btnNewSettings">Change settings</button></div>`:`<p class="muted">Waiting for the host to start the next round…</p>`}`;
+  }
+}
+function tick(){
+  if(!L||L.status!=='playing'){$('btnSkip').classList.add('hide');return}
+  const s=Math.max(0,Math.floor((Date.now()-(L.turnAt||Date.now()))/1000));
+  const mine=isMyTurn();
+  if(!mine&&mode!=='local'){$('turnSub').textContent=`Waiting for ${whoNow()}… ${s}s`}
+  $('btnSkip').classList.toggle('hide',mine||mode==='local'||s<45);
+}
+/* Host settings change: when lobby is back to waiting, host can regenerate with new menu options */
+async function reSettings(){if(!L||L.host!==me.id)return;await wordsReady;const len=$('lbLen').value,diff=$('lbDiff').value;const pz=makePuzzle(len,diff);if(!pz)return;await commit({len:+len,diff,...pz})}
+$('lbLen').onchange=reSettings;$('lbDiff').onchange=reSettings;
+
+/* ================= Footballer Letters ================= */
+const FB_TARGET=15,FB_MAX=6;
+const fnorm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/ø/g,'o').replace(/æ/g,'ae').replace(/ß/g,'ss').replace(/[łŁ]/g,'l').replace(/[^a-z]/g,'');
+let FBDB=null,fbLoading=null;
+function loadFootballers(){
+  if(fbLoading)return fbLoading;
+  fbLoading=fetch('footballers.json').then(r=>r.json()).then(list=>{
+    const E=[],A=new Map(),ALL=[];
+    list.forEach(x=>{
+      const disp=x[0],long=x.length===3?x[1]:'',w=x[x.length-1];const i=E.length;E.push({disp,long,w});
+      const addA=(key,form)=>{if(key.length<3)return;if(!A.has(key)){A.set(key,[i,form]);ALL.push([key,i,form])}};
+      addA(fnorm(disp),disp);
+      if(long)addA(fnorm(long),long);
+      const parts=disp.split(' ');if(parts.length>1){const sur=parts.slice(1).join(' ');if(fnorm(sur).length>=4)addA(fnorm(sur),disp);if(w>=99&&fnorm(parts[0]).length>=4)addA(fnorm(parts[0]),disp)}
+    });
+    FBDB={E,A,ALL};
+  });
+  return fbLoading;
+}
+function dl(a,b,max){
+  const m=a.length,n=b.length;if(Math.abs(m-n)>max)return max+1;
+  let p2=null,p=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){const c=[i];let lo=c[0];
+    for(let j=1;j<=n;j++){let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(p2&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,p2[j-2]+1);c[j]=v;if(v<lo)lo=v}
+    if(lo>max)return max+1;p2=p;p=c}
+  return p[n];
+}
+/* autocorrect: runs only after the player submits */
+function matchFootballer(raw){
+  const q=fnorm(raw);if(q.length<3||!FBDB)return null;
+  const ex=FBDB.A.get(q);const oneWord=!/\s/.test(String(raw).trim());
+  if(ex&&!oneWord)return{i:ex[0],name:ex[1],exact:true};
+  const max=q.length<=5?1:q.length<=9?2:3;let best=null;
+  /* one word (a surname or nickname): prefer the better-known player when spellings are close */
+  for(const [k,i,form] of FBDB.ALL){const d=dl(q,k,max);if(d>max)continue;const sc=oneWord?FBDB.E[i].w-8*d:-d*1000+FBDB.E[i].w;if(!best||sc>best.sc)best={sc,d,i,name:form}}
+  if(!best&&ex)return{i:ex[0],name:ex[1],exact:true};
+  return best?{i:best.i,name:best.name,exact:best.d===0&&fnorm(best.name)===q}:null;
+}
+function fbPoints(name,letters){
+  const cnt={};for(const ch of fnorm(name))cnt[ch]=(cnt[ch]||0)+1;
+  const hit=letters.map(l=>{if(cnt[l]>0){cnt[l]--;return true}return false});
+  return{pts:hit.filter(Boolean).length,hit};
+}
+function markName(name,letters){
+  const need={};letters.forEach(l=>need[l]=(need[l]||0)+1);
+  return[...name].map(ch=>{const n=fnorm(ch);if(n.length===1&&need[n]>0){need[n]--;return`<mark>${esc(ch)}</mark>`}return esc(ch)}).join('');
+}
+
+let F=null,FP=[],fbCode=null,fbUnsub=[],fbSubmitMsg=null;
+const fbRef=c=>db.doc('fb/'+c);
+const fbPlayers=c=>db.collection('fb/'+c+'/players');
+const fbMe=c=>db.doc('fb/'+c+'/players/'+me.id);
+const fbKey=()=>F.gid+':'+F.round;
+function fbClear(){fbUnsub.forEach(f=>{try{f()}catch(e){}});fbUnsub=[]}
+$('fbName').value=me.name;
+$('fbCodeIn').oninput=()=>{$('fbCodeIn').value=$('fbCodeIn').value.toUpperCase().replace(/[^A-Z]/g,'')};
+$('fbCodeIn').onkeydown=e=>{if(e.key==='Enter')$('fbJoin').click()};
+function fbNeedName(el){const n=$('fbName').value.trim();if(!n){$(el).textContent='Type your name first.';$('fbName').focus();return null}me.name=n;store.set('gh_name',n);return n}
+async function fbUpdate(p){try{await fbRef(fbCode).update(p)}catch(e){$('fbErrLobby').textContent='Could not save. Check your internet connection.'}}
+
+$('fbCreate').onclick=async()=>{
+  $('fbErrCreate').textContent='';if(!fbNeedName('fbErrCreate'))return;$('fbCreate').disabled=true;
+  try{
+    let c=null;for(let i=0;i<8&&!c;i++){const t=Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');if(!(await fbRef(t).get()).exists)c=t}
+    if(!c)throw 0;
+    await fbRef(c).set({code:c,host:me.id,status:'waiting',gid:rid(6),round:1,phase:'pick',order:[],names:{},scores:{},letters:[],used:[],winners:[],created:Date.now()});
+    await fbMe(c).set({id:me.id,name:me.name,joined:Date.now()});
+    fbEnter(c);
+  }catch(e){$('fbErrCreate').textContent='Could not create a lobby. Check your internet connection and try again.'}
+  $('fbCreate').disabled=!db;
+};
+$('fbJoin').onclick=async()=>{
+  $('fbErrJoin').textContent='';const c=$('fbCodeIn').value.trim();
+  if(c.length!==5){$('fbErrJoin').textContent='Codes are 5 letters.';return}
+  if(!fbNeedName('fbErrJoin'))return;$('fbJoin').disabled=true;
+  try{
+    const s=await fbRef(c).get();
+    if(!s.exists)$('fbErrJoin').textContent='No lobby with that code. Check the letters, and make sure the host still has the page open.';
+    else{const d=s.data();const ids=(await fbPlayers(c).get()).docs.map(x=>x.data().id);
+      if(d.status!=='waiting'&&!(d.order||[]).includes(me.id))$('fbErrJoin').textContent='That game has already started.';
+      else if(ids.length>=FB_MAX&&!ids.includes(me.id))$('fbErrJoin').textContent=`That lobby is full (${FB_MAX} players).`;
+      else{if(!ids.includes(me.id))await fbMe(c).set({id:me.id,name:me.name,joined:Date.now()});fbEnter(c)}}
+  }catch(e){$('fbErrJoin').textContent='Could not join. Check your internet connection and try again.'}
+  $('fbJoin').disabled=!db;
+};
+function fbEnter(c){
+  fbClear();fbCode=c;F=null;FP=[];fbSubmitMsg=null;loadFootballers();
+  fbUnsub.push(fbRef(c).onSnapshot(s=>{if(!s.exists){fbClear();F=null;fbCode=null;show('v-fb-menu');$('fbErrJoin').textContent='That lobby was closed.';return}F=s.data();fbRender()},()=>{$('fbErrLobby').textContent='Lost connection to the lobby.'}));
+  fbUnsub.push(fbPlayers(c).onSnapshot(s=>{FP=s.docs.map(d=>d.data()).sort((a,b)=>a.joined-b.joined);fbRender()}));
+}
+async function fbLeave(){
+  if(fbCode&&db&&F&&F.status==='waiting'){try{
+    if(F.host===me.id){for(const d of (await fbPlayers(fbCode).get()).docs)await db.doc('fb/'+fbCode+'/players/'+d.data().id).delete();await fbRef(fbCode).delete()}
+    else await fbMe(fbCode).delete();
+  }catch(e){}}
+  fbClear();F=null;FP=[];fbCode=null;
+}
+$('fbLeave').onclick=async()=>{await fbLeave();show('v-fb-menu')};
+$('fbExit').onclick=async()=>{await fbLeave();show('v-fb-menu')};
+$('fbCopy').onclick=async()=>{try{await navigator.clipboard.writeText(fbCode);$('fbCopyMsg').textContent='Copied'}catch(e){$('fbCopyMsg').textContent='Select and copy the code above'}};
+$('fbStart').onclick=async()=>{
+  if(FP.length<2){$('fbErrLobby').textContent='You need at least 2 players.';return}
+  const ps=FP.slice(0,FB_MAX),names={},scores={};ps.forEach(p=>{names[p.id]=p.name;scores[p.id]=0});
+  await fbUpdate({status:'playing',gid:rid(6),round:1,phase:'pick',order:ps.map(p=>p.id),names,scores,letters:[],used:[],winners:[]});
+};
+
+const fbP=id=>FP.find(p=>p.id===id)||{};
+let fbLastAdv='';
+function fbAdvance(){
+  if(!F||F.status!=='playing')return;const k=fbKey();const sig=k+F.phase+FP.map(p=>p.pickKey+p.ansKey).join();if(sig===fbLastAdv)return;fbLastAdv=sig;
+  if(F.phase==='pick'&&F.order.every(id=>fbP(id).pickKey===k))fbToName();
+  else if(F.phase==='name'&&F.order.every(id=>fbP(id).ansKey===k))fbToReveal();
+}
+function fbToName(){
+  const k=fbKey();const letters=[],by=[];
+  F.order.forEach(id=>{const p=fbP(id);if(p.pickKey===k&&/^[a-z]$/.test(p.pick)){letters.push(p.pick);by.push(id)}});
+  if(!letters.length)return;
+  fbUpdate({phase:'name',letters,lettersBy:by});
+}
+function fbToReveal(){
+  const k=fbKey(),res={},scores={...F.scores},used=[...(F.used||[])];
+  F.order.forEach(id=>{const p=fbP(id);
+    if(p.ansKey===k){const pts=fbPoints(p.answer,F.letters).pts;res[id]={answer:p.answer,typed:p.typed,pts};scores[id]=(scores[id]||0)+pts;if(!used.includes(fnorm(p.entry)))used.push(fnorm(p.entry))}
+    else res[id]={answer:'',typed:'',pts:0};
+  });
+  const top=Math.max(...Object.values(scores));
+  const patch={phase:'reveal',results:res,scores,used};
+  if(top>=FB_TARGET){patch.status='over';patch.winners=F.order.filter(id=>scores[id]===top)}
+  fbUpdate(patch);
+}
+async function fbPick(l){if(!F||F.phase!=='pick')return;try{await fbMe(fbCode).update({pickKey:fbKey(),pick:l})}catch(e){$('fbErrLobby').textContent='Could not save your letter.'}}
+async function fbSubmit(){
+  const inp=$('fbAns');if(!inp||!F||F.phase!=='name')return;
+  const typed=inp.value.trim();const err=$('fbAnsErr');err.textContent='';
+  if(fnorm(typed).length<3){err.textContent='Type a footballer’s name.';return}
+  $('fbSubmit').disabled=true;err.textContent='Checking…';
+  await loadFootballers();
+  const m=matchFootballer(typed);
+  $('fbSubmit').disabled=false;
+  if(!m){err.textContent=`Couldn’t find a footballer called “${typed}”. Check the spelling and try again.`;return}
+  const entry=FBDB.E[m.i].disp;
+  if((F.used||[]).includes(fnorm(entry))){err.textContent=`${entry} has already been used this game. Pick someone else.`;return}
+  const {pts}=fbPoints(m.name,F.letters);
+  fbSubmitMsg={typed,name:m.name,exact:m.exact,pts};
+  try{await fbMe(fbCode).update({ansKey:fbKey(),typed,answer:m.name,entry,points:pts})}catch(e){err.textContent='Could not submit. Check your connection.'}
+}
+document.addEventListener('click',e=>{
+  const t=e.target;
+  const az=t.closest('#fbAZ button');if(az){fbPick(az.dataset.l);return}
+  if(t.id==='fbSubmit'){fbSubmit();return}
+  if(t.id==='fbNext'&&F){fbSubmitMsg=null;fbUpdate({round:F.round+1,phase:'pick',letters:[],lettersBy:[],results:{}})}
+  if(t.id==='fbForce'&&F){if(F.phase==='pick')fbToName();else if(F.phase==='name')fbToReveal()}
+  if(t.id==='fbAgain'&&F){const sc={};F.order.forEach(id=>sc[id]=0);fbSubmitMsg=null;fbUpdate({status:'playing',gid:rid(6),round:1,phase:'pick',scores:sc,letters:[],lettersBy:[],used:[],winners:[],results:{}})}
+  if(t.id==='fbToLobby'&&F){fbUpdate({status:'waiting'})}
+});
+document.addEventListener('keydown',e=>{if(e.target.id==='fbAns'&&e.key==='Enter'){e.preventDefault();fbSubmit()}});
+function fbLight(){const i=$('fbAns');const {hit}=fbPoints(i?i.value:'',F&&F.phase==='name'?F.letters||[]:[]);[...$('fbTiles').querySelectorAll('.t')].forEach((el,j)=>el.classList.toggle('lit',!!hit[j]))}
+document.addEventListener('input',e=>{if(e.target.id==='fbAns'&&F){fbLight();$('fbAnsErr').textContent=''}});
+
+function fbRender(){
+  if(!F)return;
+  if(F.status==='waiting')return fbRenderLobby();
+  fbAdvance();
+  show('v-fb-game');
+  const host=F.host===me.id,k=fbKey(),mine=fbP(me.id);
+  $('fbRoundTxt').textContent=F.status==='over'?'Final scores':`Round ${F.round}`;
+  // scoreboard
+  const rows=F.order.map((id,i)=>({id,i,n:F.names[id],s:F.scores[id]||0})).sort((a,b)=>b.s-a.s);
+  $('fbScores').innerHTML=rows.map(r=>{const p=fbP(r.id);const st=F.status!=='playing'?'':F.phase==='pick'?(p.pickKey===k?'letter in':'choosing…'):F.phase==='name'?(p.ansKey===k?'answered':'thinking…'):'';
+    return`<div class="r">${av(r.n,r.i)}<div><div class="nm"><span>${esc(r.n)}${r.id===me.id?' (you)':''}</span><span class="muted" style="font-size:13px">${st}</span></div><div class="bar"><i style="width:${Math.min(100,r.s/FB_TARGET*100)}%"></i></div></div><b>${r.s}</b></div>`}).join('');
+  // tiles
+  const L=F.letters||[];
+  if(F.phase==='pick'&&F.status==='playing'){
+    $('fbTiles').innerHTML=F.order.map(id=>{const done=fbP(id).pickKey===k;const meL=id===me.id&&done?mine.pick:'';return`<figure><div class="t ${meL?'':'q'}">${meL?esc(meL):done?'✓':'?'}</div><figcaption>${esc(F.names[id])}</figcaption></figure>`}).join('');
+  }else{
+    const by=F.lettersBy||[];
+    $('fbTiles').innerHTML=L.map((l,i)=>`<figure><div class="t">${esc(l)}</div><figcaption>${esc(F.names[by[i]]||'')}</figcaption></figure>`).join('')||'<span style="color:#fff">No letters</span>';
+  }
+  // main panel
+  let h='';
+  if(F.status==='over'){
+    const w=F.winners||[];
+    h=`<div class="win"><h2>${w.length>1?'It’s a tie!':esc(F.names[w[0]])+' wins!'}</h2><p style="margin:6px 0 0">${w.map(id=>esc(F.names[id])).join(' and ')} reached ${F.scores[w[0]]} points.</p></div>`+fbResultsHtml()+(host?`<div class="inline"><button id="fbAgain">Play again</button><button class="alt" id="fbToLobby">Back to lobby</button></div>`:'<p class="muted">Waiting for the host…</p>');
+  }else if(F.phase==='pick'){
+    const waiting=F.order.filter(id=>fbP(id).pickKey!==k).map(id=>F.names[id]);
+    h=`<h2>Pick your letter</h2><p class="muted" style="margin:0">Choose any letter. Nobody sees it until everyone has picked.</p><div class="az" id="fbAZ">${[...'abcdefghijklmnopqrstuvwxyz'].map(l=>`<button data-l="${l}" aria-pressed="${mine.pickKey===k&&mine.pick===l}">${l.toUpperCase()}</button>`).join('')}</div><p class="muted" style="margin:0;font-weight:700">${mine.pickKey===k?`Locked in. You can still change it. Waiting for ${waiting.map(esc).join(', ')||'…'}`:'Tap a letter.'}</p>${host&&waiting.length&&F.order.some(id=>fbP(id).pickKey===k)?'<div><button class="alt" id="fbForce">Reveal letters without the rest</button></div>':''}`;
+  }else if(F.phase==='name'){
+    if(mine.ansKey===k){
+      const m=fbSubmitMsg;
+      h=`<h2>Answer in</h2><div class="ok-box">${m&&!m.exact?`You wrote “${esc(m.typed)}”. Corrected to <b>${esc(mine.answer)}</b>.`:`<b>${esc(mine.answer)}</b>`} Worth ${mine.points} point${mine.points===1?'':'s'}.</div><p class="muted" style="margin:0">Waiting for ${F.order.filter(id=>fbP(id).ansKey!==k).map(id=>esc(F.names[id])).join(', ')}…</p>`;
+    }else{
+      h=`<h2>Name a footballer</h2><p class="muted" style="margin:0">Use as many of the ${L.length} letters as you can. Tiles light up as you type. Spelling is checked when you submit.</p><input id="fbAns" autocomplete="off" spellcheck="false" placeholder="e.g. Kylian Mbappé" style="font-size:20px"><div><button id="fbSubmit">Submit</button></div><p class="err" id="fbAnsErr"></p>`;
+    }
+    if(host&&F.order.some(id=>fbP(id).ansKey!==k))h+='<div><button class="alt" id="fbForce">Reveal now (missing answers score 0)</button></div>';
+  }else if(F.phase==='reveal'){
+    h=`<h2>Round ${F.round} results</h2>`+fbResultsHtml()+(host?'<div><button id="fbNext">Next round</button></div>':'<p class="muted">Waiting for the host to start the next round…</p>');
+  }
+  const hadFocus=document.activeElement&&document.activeElement.id==='fbAns';const keep=$('fbAns')?$('fbAns').value:null;
+  const sig=h;if($('fbMain').dataset.sig!==sig){$('fbMain').innerHTML=h;$('fbMain').dataset.sig=sig;
+    if($('fbAns')){if(keep!=null)$('fbAns').value=keep;if(hadFocus||keep==null)setTimeout(()=>$('fbAns')&&$('fbAns').focus(),30)}}
+  fbLight();
+}
+function fbResultsHtml(){
+  const R=F.results||{};const L=F.letters||[];if(!Object.keys(R).length)return'';
+  return`<ul class="res">${F.order.map(id=>{const r=R[id]||{};return`<li><span class="pts">+${r.pts||0}</span><div class="who">${esc(F.names[id])}</div>${r.answer?`<div class="ans">${markName(r.answer,L)}</div>${fnorm(r.typed)!==fnorm(r.answer)?`<div class="typed">Typed “${esc(r.typed)}”</div>`:''}`:'<div class="typed">No answer</div>'}</li>`}).join('')}</ul>`;
+}
+function fbRenderLobby(){
+  show('v-fb-lobby');const host=F.host===me.id;
+  $('fbLbCode').textContent=F.code;
+  $('fbLbCount').textContent=`Players (${FP.length}/${FB_MAX})`;
+  $('fbLbPlayers').innerHTML=FP.map((p,i)=>`<li>${av(p.name,i)}<span style="flex:1">${esc(p.name)}</span>${p.id===F.host?'<span class="pill">Host</span>':''}${p.id===me.id?'<span class="pill">You</span>':''}</li>`).join('')||'<li class="muted">Waiting for players…</li>';
+  $('fbStart').classList.toggle('hide',!host);$('fbStart').disabled=FP.length<2;
+  $('fbStart').textContent=FP.length<2?'Waiting for 2+ players':'Start game';
+  $('fbErrLobby').textContent=host?'':'Waiting for the host to start…';
+}
+
+$('fbCreate').disabled=$('fbJoin').disabled=true;
+route();
+}
+</script>
 <script>
 {
 const RAW={
@@ -181,7 +1147,7 @@ const PAL=['#12b886','#7950f2','#f59f00','#e64980','#15aabf','#82c91e','#4c6ef5'
 let CM={};const col=n=>{if(n in CM)return CM[n];let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))>>>0;return PAL[h%PAL.length]};
 
 // build board once
-const conts=$('conts'),slot={},contCount={};
+const conts=$('cq-conts'),slot={},contCount={};
 const ORDER=[['Europe','#0000cc'],['Asia','#cc0000'],['Africa','#8e00a8'],['North America','#ff9900'],['South America','#009900'],['Oceania','#3399ff']];
 const COLS=[['Europe'],['Asia'],['Africa'],['North America'],['South America','Oceania']].map(()=>{const d=document.createElement('div');d.className='colm';conts.appendChild(d);return d});
 const COLOF={Europe:0,Asia:1,Africa:2,'North America':3,'South America':4,Oceania:4};
@@ -193,18 +1159,18 @@ for(const [cont,cc] of ORDER){
   for(const c of list){const d=document.createElement('div');d.className='s';box.appendChild(d);slot[c.id]=d}
   contCount[cont]=list.length;COLS[COLOF[cont]].appendChild(sec);
 }
-$('count').innerHTML=`0<small> / ${TOTAL}</small>`;
+$('cq-count').innerHTML=`0<small> / ${TOTAL}</small>`;
 
 // state
-let me='';try{me=localStorage.getItem('cq-name')||''}catch(e){}
+let me='';try{me=localStorage.getItem('cq-name')||localStorage.getItem('gh_name')||''}catch(e){}
 if(!me)me='Player '+Math.floor(Math.random()*90+10);
-$('me').value=me;
-$('me').addEventListener('change',()=>{me=$('me').value.trim()||me;$('me').value=me;try{localStorage.setItem('cq-name',me)}catch(e){}});
+$('cq-me').value=me;
+$('cq-me').addEventListener('change',()=>{me=$('cq-me').value.trim()||me;$('cq-me').value=me;try{localStorage.setItem('cq-name',me)}catch(e){}});
 
 let game=null,found=new Map(),seen=new Set(),curRound=null;
 
 const now=()=>Date.now();
-const mins=()=>{const v=parseFloat(String($('dur').value).replace(',','.'));return isFinite(v)?Math.min(180,Math.max(0.5,v)):15};
+const mins=()=>{const v=parseFloat(String($('cq-dur').value).replace(',','.'));return isFinite(v)?Math.min(180,Math.max(0.5,v)):15};
 const playing=()=>game&&!game.over&&now()<game.endsAt&&found.size<TOTAL;
 const over=()=>game&&!playing();
 
@@ -220,18 +1186,18 @@ function render(){
   }
   for(const id of found.keys())seen.add(id);
   if(!found.size)seen.clear();
-  $('count').innerHTML=`${found.size}<small> / ${TOTAL}</small>`;
+  $('cq-count').innerHTML=`${found.size}<small> / ${TOTAL}</small>`;
   for(const cont of Object.keys(RAW)){const n=C.filter(c=>c.cont===cont&&found.has(c.id)).length;$('cc-'+norm(cont)).textContent=`${n} / ${contCount[cont]}`}
   const by={};for(const f of found.values())by[f.by]=(by[f.by]||0)+1;
   const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]);
-  $('board').innerHTML=rows.length?rows.map(([n,k])=>`<li><span><span class="dot" style="background:${col(n)}"></span>${esc(n)}</span><b>${k}</b></li>`).join(''):'<li style="color:#c2cbff">No answers yet</li>';
+  $('cq-board').innerHTML=rows.length?rows.map(([n,k])=>`<li><span><span class="dot" style="background:${col(n)}"></span>${esc(n)}</span><b>${k}</b></li>`).join(''):'<li style="color:#c2cbff">No answers yet</li>';
   const last=[...found.entries()].sort((a,b)=>b[1].at-a[1].at).slice(0,4);
-  $('feed').textContent=last.length?'Latest: '+last.map(([id,f])=>`${C.find(c=>c.id===id).name} (${f.by})`).join(' · '):'';
+  $('cq-feed').textContent=last.length?'Latest: '+last.map(([id,f])=>`${C.find(c=>c.id===id).name} (${f.by})`).join(' · '):'';
   const p=playing();
-  $('guess').disabled=!p;
-  $('guess').placeholder=p?'Type a country…':(game?'Game over. Start a new one!':'Press Start, then type a country');
-  $('start').textContent=p?'Restart':(game?'New game':'Start game');
-  $('giveup').hidden=!p;
+  $('cq-guess').disabled=!p;
+  $('cq-guess').placeholder=p?'Type a country…':(game?'Game over. Start a new one!':'Press Start, then type a country');
+  $('cq-start').textContent=p?'Restart':(game?'New game':'Start game');
+  $('cq-giveup').hidden=!p;
   paintMap();
   tick();
 }
@@ -239,11 +1205,11 @@ function tick(){
   let ms=game?(playing()?game.endsAt-now():0):mins()*60000;
   if(game&&found.size>=TOTAL)ms=0;
   const s=Math.max(0,Math.ceil(ms/1000));
-  $('clock').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
-  $('clock').classList.toggle('low',!!game&&playing()&&s<=60);
-  if(game&&!playing()&&!$('guess').disabled)render();
-  if(game&&over())$('status').textContent=found.size>=TOTAL?`All ${TOTAL} found. Legends.`:`Time's up: ${found.size} of ${TOTAL}. Missed countries are shown in orange.`;
-  else if(game)$('status').textContent=netMsg();
+  $('cq-clock').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+  $('cq-clock').classList.toggle('low',!!game&&playing()&&s<=60);
+  if(game&&!playing()&&!$('cq-guess').disabled)render();
+  if(game&&over())$('cq-status').textContent=found.size>=TOTAL?`All ${TOTAL} found. Legends.`:`Time's up: ${found.size} of ${TOTAL}. Missed countries are shown in orange.`;
+  else if(game)$('cq-status').textContent=netMsg();
 }
 setInterval(tick,500);
 
@@ -251,7 +1217,7 @@ setInterval(tick,500);
 const EX={stvinandgren:'stvincentandthegrenadines',marshallis:'marshallislands',solomonis:'solomonislands',ssudan:'southsudan',bosniaandherz:'bosniaandherzegovina',antiguaandbarb:'antiguaandbarbuda',eqguinea:'equatorialguinea',dominicanrep:'dominicanrepublic',centralafricanrep:'centralafricanrepublic',demrepcongo:'drcongo',somaliland:'somalia',ncyprus:'cyprus'};
 let geo=null,els=[],lastW=0;
 function drawMap(){
-  const svg=$('map'),w=svg.clientWidth,h=svg.clientHeight;
+  const svg=$('cq-map'),w=svg.clientWidth,h=svg.clientHeight;
   if(!geo||!w||w===lastW)return;lastW=w;
   const proj=d3.geoNaturalEarth1().fitExtent([[4,4],[w-4,h-4]],{type:'Sphere'}),path=d3.geoPath(proj);
   let out=`<path class="sea" d="${path({type:'Sphere'})}"/>`,dots='';
@@ -278,12 +1244,12 @@ function paintMap(){
 (async()=>{
   const add=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
   try{
-    const [t]=await Promise.all([fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json').then(r=>r.json()),add('https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js'),add('https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js')]);
+    const [t]=await Promise.all([fetch('countries-50m.json').then(r=>r.json()),add('https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js'),add('https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js')]);
     geo=topojson.feature(t,t.objects.countries).features.filter(f=>f.properties.name!=='Antarctica');
     for(const f of geo){const k=norm(f.properties.name),id=KEY.get(k)||EX[k];f.cid=id&&slot[id]?id:null}
-    $('mapmsg').textContent='Countries fill in with the colour of whoever named them. Tiny countries are shown as dots.';
-    drawMap();const ro=new ResizeObserver(drawMap);ro.observe($('map'));
-  }catch(e){$('mapmsg').textContent='The map couldn\u2019t load, but the game still works.';$('map').style.display='none'}
+    $('cq-mapmsg').textContent='Countries fill in with the colour of whoever named them. Tiny countries are shown as dots.';
+    drawMap();const ro=new ResizeObserver(drawMap);ro.observe($('cq-map'));
+  }catch(e){$('cq-mapmsg').textContent='The map couldn\u2019t load, but the game still works.';$('cq-map').style.display='none'}
 })();
 
 
@@ -304,16 +1270,16 @@ let wait=null,sugg=[];
 const nameOf=id=>C.find(c=>c.id===id).name;
 function take(id){
   clearTimeout(wait);if(!playing()||found.has(id))return;
-  const g=$('guess');addFound(id);g.value='';sugg=[];$('hint').innerHTML='';
+  const g=$('cq-guess');addFound(id);g.value='';sugg=[];$('cq-hint').innerHTML='';
   g.classList.add('hit');setTimeout(()=>g.classList.remove('hit'),300);g.focus({preventScroll:true});
 }
 function showHint(){
-  $('hint').innerHTML=sugg.length?'<span>Did you mean</span>'+sugg.map((id,i)=>`<button type="button" data-id="${id}">${esc(nameOf(id))}${i?'':' ↵'}</button>`).join(''):'';
+  $('cq-hint').innerHTML=sugg.length?'<span>Did you mean</span>'+sugg.map((id,i)=>`<button type="button" data-id="${id}">${esc(nameOf(id))}${i?'':' ↵'}</button>`).join(''):'';
 }
-$('hint').addEventListener('mousedown',e=>{const b=e.target.closest('button');if(b){e.preventDefault();take(b.dataset.id)}});
+$('cq-hint').addEventListener('mousedown',e=>{const b=e.target.closest('button');if(b){e.preventDefault();take(b.dataset.id)}});
 function check(force){
   clearTimeout(wait);
-  const g=$('guess'),k=norm(g.value);sugg=[];
+  const g=$('cq-guess'),k=norm(g.value);sugg=[];
   if(!k||!playing()){showHint();return}
   let id=KEY.get(k);
   if(!id){const s=SOUND.get(phon(g.value));if(s&&k.length>=4)id=s}
@@ -328,121 +1294,113 @@ function check(force){
   if(force&&sugg.length){take(sugg[0]);return}
   showHint();
 }
-$('guess').addEventListener('input',()=>check(false));
-$('guess').addEventListener('keydown',e=>{if(e.key==='Enter'||(e.key==='Tab'&&sugg.length)){e.preventDefault();check(true)}else if(e.key==='Escape'){$('guess').value='';sugg=[];showHint()}});
-$('dur').addEventListener('input',tick);$('dur').addEventListener('change',()=>{$('dur').value=mins()});
+$('cq-guess').addEventListener('input',()=>check(false));
+$('cq-guess').addEventListener('keydown',e=>{if(e.key==='Enter'||(e.key==='Tab'&&sugg.length)){e.preventDefault();check(true)}else if(e.key==='Escape'){$('cq-guess').value='';sugg=[];showHint()}});
+$('cq-dur').addEventListener('input',tick);$('cq-dur').addEventListener('change',()=>{$('cq-dur').value=mins()});
 
 
-// ---- networking: browser-to-browser via PeerJS, the game creator's tab is the host ----
-const PFX='name-every-country-v1-';
-let peer=null,conns=[],host=null,code=null,players=1,joinTimer=null;
+// ---- networking: shared game through the hub's database (browser-to-browser via PeerJS on GitHub Pages) ----
+let db=null,code=null,players=1,subs=[],solo=false,rawFound=[];
+let pid=null;try{pid=sessionStorage.getItem('gh_pid')}catch(e){}
+if(!pid)pid='p'+Math.random().toString(36).slice(2,12);
 const LET='ABCDEFGHJKMNPQRSTUVWXYZ';
 const newCode=()=>Array.from({length:4},()=>LET[Math.floor(Math.random()*LET.length)]).join('');
+const gRef=c=>db.doc('cq/'+c);
 function netMsg(){
-  if(!code)return 'Playing solo on this laptop.';
-  return host?`In game ${code} with ${players} player${players>1?'s':''}.`:`Hosting game ${code}: ${conns.length+1} player${conns.length?'s':''} connected. Keep this tab open, or the game ends for everyone.`;
+  if(!code)return 'Playing solo on this device.';
+  return `In game ${code} with ${players} player${players>1?'s':''}.`;
 }
-function idleStatus(){if(!game)$('status').textContent=netMsg()+(host?' Waiting for someone to press Start.':' Press Start when everyone has joined.')}
-function snapshot(){return{t:'state',players:conns.length+1,game:game?{round:game.round,left:game.endsAt-now(),over:game.over,by:game.by}:null,found:[...found].map(([id,f])=>[id,f.by,f.at])}}
-function broadcast(){const m=snapshot();for(const c of conns)if(c.open)try{c.send(m)}catch(e){}}
+function idleStatus(){if(!game)$('cq-status').textContent=netMsg()+' Press Start when everyone has joined.'}
+function unsubAll(){subs.forEach(f=>{try{f()}catch(e){}});subs=[]}
+function refilter(){
+  const f=new Map();
+  if(game)for(const d of rawFound)if(d.round===game.round&&slot[d.id])f.set(d.id,{by:String(d.by||'?').slice(0,20),at:+d.at||0});
+  if(game&&game.round===curRound)for(const [id,x] of found)if(!f.has(id)&&x.by===me&&now()-x.at<4000)f.set(id,x);
+  found=f;
+}
+function applyGame(g){
+  const ng=g&&typeof g==='object'?{round:String(g.round),startedAt:+g.startedAt||0,endsAt:+g.endsAt||0,over:!!g.over,by:String(g.by||'')}:null;
+  if(!ng||ng.round!==curRound)seen.clear();
+  if(ng&&ng.round!==curRound)found=new Map();
+  game=ng;curRound=ng?ng.round:null;refilter();render();idleStatus();
+}
 function startGame(min,by){
   min=+min;if(!isFinite(min))min=15;min=Math.min(180,Math.max(0.5,min));
-  const t=now();game={round:t.toString(36),startedAt:t,endsAt:t+min*60000,over:false,by:String(by||'').slice(0,20)};
-  curRound=game.round;found=new Map();seen.clear();render();broadcast();
+  const t=now(),g={round:t.toString(36),startedAt:t,endsAt:t+min*60000,over:false,by:String(by||'').slice(0,20)};
+  applyGame(g);
+  if(code)gRef(code).update({game:g}).catch(()=>{$('cq-status').textContent='Could not start the game for everyone. Check your connection.'});
 }
-function hostHandle(m){
-  if(!m||typeof m!=='object')return;
-  if(m.t==='found'&&game&&playing()&&m.round===game.round&&slot[m.id]&&!found.has(m.id)){found.set(m.id,{by:String(m.by||'?').slice(0,20),at:now()});render();broadcast()}
-  else if(m.t==='start')startGame(m.dur,m.by);
-  else if(m.t==='giveup'&&game){game={...game,over:true,endsAt:now()};render();broadcast()}
-}
-function applyState(m){
-  players=+m.players||1;
-  const g=m.game&&typeof m.game==='object'?{round:String(m.game.round),startedAt:0,endsAt:now()+(+m.game.left||0),over:!!m.game.over,by:String(m.game.by||'')}:null;
-  const f=new Map();
-  for(const r of Array.isArray(m.found)?m.found:[]){const [id,by,at]=r||[];if(slot[id])f.set(id,{by:String(by||'?').slice(0,20),at:+at||0})}
-  if(g&&g.round===curRound)for(const [id,x] of found)if(!f.has(id)&&x.by===me&&now()-x.at<4000)f.set(id,x);
-  if(!g||g.round!==curRound)seen.clear();
-  game=g;curRound=g?g.round:null;found=f;render();idleStatus();
-}
-// actions
 function addFound(id){
   found.set(id,{by:me,at:now()});render();
-  if(host)host.send({t:'found',id,by:me,round:game.round});else broadcast();
+  if(code&&game)db.doc('cq/'+code+'/found/'+id).set({id,by:me,at:Date.now(),round:game.round}).catch(()=>{});
 }
-$('start').addEventListener('click',()=>{
-  if(window.Peer&&!code){showLobby(true);return}
+$('cq-start').addEventListener('click',()=>{
+  if(db&&!code&&!solo){showLobby(true);return}
   if(playing()&&!confirmStart())return;
-  const dur=mins();
-  if(host)host.send({t:'start',dur,by:me});else startGame(dur,me);
-  setTimeout(()=>$('guess').focus({preventScroll:true}),50);
+  startGame(mins(),me);
+  setTimeout(()=>$('cq-guess').focus({preventScroll:true}),50);
 });
 let armed=0;
-function confirmStart(){if(now()-armed<3000)return true;armed=now();$('start').textContent='Click again to restart';return false}
-$('giveup').addEventListener('click',()=>{if(!game)return;if(host)host.send({t:'giveup'});else{game={...game,over:true,endsAt:now()};render();broadcast()}});
-setInterval(()=>{if(!host&&conns.length)broadcast()},5000);
+function confirmStart(){if(now()-armed<3000)return true;armed=now();$('cq-start').textContent='Click again to restart';return false}
+$('cq-giveup').addEventListener('click',()=>{
+  if(!game)return;const g={...game,over:true,endsAt:now()};applyGame(g);
+  if(code)gRef(code).update({game:g}).catch(()=>{});
+});
 
 // lobby
 function showLobby(on,msg){
-  $('lobby').hidden=!on;document.querySelector('.top').hidden=on;
-  $('lobbyMsg').textContent=msg||'';
-  if(on)setTimeout(()=>$('codeIn').focus(),50);
+  $('cq-lobby').hidden=!on;document.querySelector('#v-cq .top').hidden=on;
+  $('cq-lobbyMsg').textContent=msg||'';
 }
 function enterGame(c){
-  code=c;try{history.replaceState(null,'','#'+c)}catch(e){}
-  $('codeShow').textContent=c;$('codeBox').hidden=false;showLobby(false);render();idleStatus();
+  code=c;solo=false;
+  $('cq-codeShow').textContent=c;$('cq-codeBox').hidden=false;showLobby(false);
+  subs.push(gRef(c).onSnapshot(s=>{if(!s.exists){const was=code;reset();showLobby(true,`Game ${was} was closed.`);return}applyGame(s.data().game)},()=>{$('cq-status').textContent='Lost connection to the game.'}));
+  subs.push(db.collection('cq/'+c+'/found').onSnapshot(s=>{rawFound=s.docs.map(d=>d.data());refilter();render()}));
+  subs.push(db.collection('cq/'+c+'/players').onSnapshot(s=>{players=Math.max(1,s.docs.length);if(!game)idleStatus()}));
+  render();idleStatus();
 }
 function reset(){
-  clearTimeout(joinTimer);
-  if(peer)try{peer.destroy()}catch(e){}
-  peer=null;conns=[];host=null;code=null;players=1;game=null;curRound=null;found=new Map();seen.clear();
-  $('codeBox').hidden=true;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
-  render();
+  unsubAll();code=null;players=1;game=null;curRound=null;found=new Map();rawFound=[];seen.clear();
+  $('cq-codeBox').hidden=true;render();
 }
-function createGame(tries=0){
-  reset();$('create').disabled=true;$('lobbyMsg').textContent='Creating a game…';
-  const c=newCode();peer=new Peer(PFX+c);
-  peer.on('open',()=>{$('create').disabled=false;enterGame(c)});
-  peer.on('connection',conn=>{
-    conn.on('open',()=>{conns.push(conn);conn.send(snapshot());broadcast();idleStatus()});
-    conn.on('data',hostHandle);
-    conn.on('close',()=>{conns=conns.filter(x=>x!==conn);broadcast();idleStatus()});
-  });
-  peer.on('error',e=>{
-    $('create').disabled=false;
-    if(e.type==='unavailable-id'&&tries<4)return createGame(tries+1);
-    if(!code)showLobby(true,'Couldn’t create a game ('+e.type+'). Check your internet connection and try again.');
-  });
+async function createGame(){
+  reset();$('cq-create').disabled=true;$('cq-lobbyMsg').textContent='Creating a game…';
+  try{
+    let c=null;for(let i=0;i<8&&!c;i++){const t=newCode();if(!(await gRef(t).get()).exists)c=t}
+    if(!c)throw 0;
+    await gRef(c).set({code:c,created:Date.now(),game:null});
+    await db.doc('cq/'+c+'/players/'+pid).set({id:pid,name:me,joined:Date.now()});
+    enterGame(c);
+  }catch(e){showLobby(true,'Couldn’t create a game. Check your internet connection and try again.')}
+  $('cq-create').disabled=false;
 }
-function joinGame(c){
-  reset();$('lobbyMsg').textContent='Joining game '+c+'…';$('join').disabled=true;
-  peer=new Peer();
-  const fail=msg=>{$('join').disabled=false;reset();showLobby(true,msg)};
-  joinTimer=setTimeout(()=>fail('Couldn’t reach game '+c+'. Make sure the host still has the page open. Some school or work wifi blocks this kind of connection, so try a phone hotspot if it keeps failing.'),15000);
-  peer.on('open',()=>{
-    const conn=peer.connect(PFX+c,{reliable:true});
-    conn.on('open',()=>{clearTimeout(joinTimer);$('join').disabled=false;host=conn;enterGame(c)});
-    conn.on('data',m=>{if(m&&m.t==='state')applyState(m)});
-    conn.on('close',()=>{if(host===conn){host=null;const was=code;reset();showLobby(true,`The host left, so game ${was} has ended. Create a new game or join another.`)}});
-  });
-  peer.on('error',e=>{clearTimeout(joinTimer);if(e.type==='peer-unavailable')fail(`No game with code ${c}. Check the letters, and make sure the host still has the page open.`);else if(!host)fail('Couldn’t connect ('+e.type+'). Check your internet connection and try again.')});
+async function joinGame(c){
+  reset();$('cq-lobbyMsg').textContent='Joining game '+c+'…';$('cq-join').disabled=true;
+  try{
+    if(!(await gRef(c).get()).exists)showLobby(true,`No game with code ${c}. Check the letters.`);
+    else{await db.doc('cq/'+c+'/players/'+pid).set({id:pid,name:me,joined:Date.now()});enterGame(c)}
+  }catch(e){showLobby(true,'Couldn’t join. Check your internet connection and try again.')}
+  $('cq-join').disabled=false;
 }
-$('create').addEventListener('click',()=>createGame());
-$('join').addEventListener('click',()=>{const c=$('codeIn').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c)){$('lobbyMsg').textContent='Codes are 4 letters.';return}joinGame(c)});
-$('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('join').click()});
-$('leave').addEventListener('click',()=>{reset();showLobby(true)});
-$('copyCode').addEventListener('click',async()=>{
-  const link=location.href.split('#')[0]+'#'+code;
-  try{await navigator.clipboard.writeText(link);$('copyCode').textContent='Link copied'}catch(e){$('copyCode').textContent=link}
-  setTimeout(()=>$('copyCode').textContent='Copy invite link',2500);
+$('cq-create').addEventListener('click',()=>createGame());
+$('cq-solo').addEventListener('click',()=>{reset();solo=true;showLobby(false);render();$('cq-status').textContent=netMsg()});
+$('cq-join').addEventListener('click',()=>{const c=$('cq-codeIn').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c)){$('cq-lobbyMsg').textContent='Codes are 4 letters.';return}joinGame(c)});
+$('cq-codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('cq-join').click()});
+$('cq-leave').addEventListener('click',async()=>{const c=code;reset();if(c&&db)db.doc('cq/'+c+'/players/'+pid).delete().catch(()=>{});showLobby(true)});
+$('cq-copyCode').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(code);$('cq-copyCode').textContent='Copied'}catch(e){$('cq-copyCode').textContent=code}
+  setTimeout(()=>$('cq-copyCode').textContent='Copy code',2500);
 });
-window.addEventListener('beforeunload',e=>{if(code&&!host&&conns.length){e.preventDefault();e.returnValue=''}});
 
 render();
-if(window.Peer){
-  const hc=(location.hash||'').slice(1).toUpperCase();
-  if(/^[A-Z]{4}$/.test(hc))joinGame(hc);else showLobby(true);
-}else{$('status').textContent='Couldn’t load the multiplayer library, so this laptop plays solo.'}
+showLobby(true,'');$('cq-create').disabled=true;$('cq-join').disabled=true;$('cq-status').textContent='Connecting…';
+(async()=>{
+  try{db=await (window.claude&&window.claude.use?window.claude.use('db'):null)}catch(e){db=null}
+  $('cq-create').disabled=!db;$('cq-join').disabled=!db;
+  if(!db)showLobby(true,'Couldn’t load the multiplayer library, so this device plays solo.');
+})();
+
 }
 </script>
 </body>
