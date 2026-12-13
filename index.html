@@ -81,13 +81,6 @@ select{min-height:44px;border-radius:10px;padding:0 10px;border:0}
     </div>
     <div class="top">
       <div>
-        <div class="score">
-          <div><span class="lbl">Found</span><span class="big" id="count">0<small> / 197</small></span></div>
-          <div><span class="lbl">Time left</span><span class="big" id="clock">15:00</span></div>
-        </div>
-        <div class="row">
-          <input id="guess" placeholder="Press Start, then type a country" autocomplete="off" autocapitalize="off" spellcheck="false" disabled aria-label="Type a country">
-        </div>
         <div class="row">
           <button class="go" id="start">Start game</button>
           <label class="durl"><input id="dur" type="number" min="0.5" max="180" step="any" value="15" inputmode="decimal" aria-label="Game length in minutes"> min</label>
@@ -106,6 +99,34 @@ select{min-height:44px;border-radius:10px;padding:0 10px;border:0}
 </header>
 
 <style>
+#bar{position:sticky;top:0;z-index:10;background:var(--band);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.18);border-top:1px solid rgba(255,255,255,.15)}
+.barin{display:flex;align-items:center;gap:18px;padding-block:10px;flex-wrap:wrap}
+.num{font:800 34px/1 Archivo,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.num small{font-size:.5em;color:#b8c3ff;font-weight:500}
+.numl{font-size:12px;color:#c2cbff;display:block;margin-bottom:2px}
+#clock.low{color:#ffb4a3}
+.gbox{flex:1 1 280px;position:relative}
+#guess{width:100%;min-height:52px;font-size:20px;padding:0 16px;border-radius:12px;border:2px solid transparent;background:#fff;color:#121528}
+#guess:disabled{background:#c9d1fb;color:#5a6290}
+#guess.hit{border-color:#12b886}
+#hint{position:absolute;left:0;right:0;top:100%;margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px}
+#hint:empty{display:none}
+#hint button{min-height:36px;padding:0 12px;font-size:15px;background:#fff;color:#121528;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+#hint button:first-of-type{background:#12b886;color:#fff}
+#hint span{background:rgba(18,21,40,.85);color:#fff;padding:6px 10px;border-radius:8px}
+</style>
+<div id="bar">
+  <div class="wrap barin">
+    <div><span class="numl">Found</span><span class="num" id="count">0<small> / 197</small></span></div>
+    <div class="gbox">
+      <input id="guess" placeholder="Press Start, then type a country" autocomplete="off" autocapitalize="off" spellcheck="false" disabled aria-label="Type a country">
+      <div id="hint" aria-live="polite"></div>
+    </div>
+    <div><span class="numl">Time left</span><span class="num" id="clock">15:00</span></div>
+  </div>
+</div>
+
+<style>
 main{padding:28px 0 60px}
 #map{width:100%;aspect-ratio:2/1;display:block;border-radius:14px;margin-bottom:6px}
 #map .sea{fill:light-dark(#e8eeff,#101634);stroke:none}
@@ -113,23 +134,26 @@ main{padding:28px 0 60px}
 #map .x{fill:light-dark(#dde1ec,#1b2240)}
 #map circle{stroke:var(--ink);stroke-width:1}
 #mapmsg{color:var(--mute);font-size:13px;margin:0 0 26px}
-.conts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:26px}
-.cont h2{font-size:22px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:6px}
-.cont h2 span{font-size:15px;color:var(--mute);font-family:Inter,sans-serif;font-variant-numeric:tabular-nums}
-.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
-.s{min-height:30px;padding:4px 8px;border-radius:6px;background:var(--slot);font-size:14px;line-height:1.25;display:flex;align-items:center;gap:6px}
-.s.f{background:var(--ok);font-weight:600}
-.s.m{color:var(--hot);font-weight:600}
-.s.new{animation:pop .9s ease-out}
-@keyframes pop{0%{background:var(--hot);color:#fff}100%{}}
-.s .dot{margin:0;flex:none;width:8px;height:8px}
+.conts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:start}
+@media(max-width:980px){.conts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.conts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.colm{display:grid;gap:18px}
+.cont{border:1px solid var(--line);background:var(--bg)}
+.cont h2{background:var(--c);color:#fff;margin:0;font:600 15px/1.2 Inter,sans-serif;text-align:center;padding:10px 6px}
+.cont h2 span{display:block;font-size:12px;font-weight:400;opacity:.85;margin-top:2px;font-variant-numeric:tabular-nums}
+.s{min-height:34px;padding:6px 8px;border-top:1px solid var(--line);font-size:14px;line-height:1.25;display:flex;align-items:center;justify-content:center;text-align:center;gap:6px}
+.s.f{color:light-dark(#0a8a1f,#5fe07c)}
+.s.m{color:light-dark(#e00000,#ff6b6b)}
+.s.new{animation:pop 1.2s ease-out}
+@keyframes pop{0%{background:light-dark(#c9f7d3,#16502a)}100%{}}
+.s .dot{margin:0;flex:none;width:7px;height:7px}
 .note{color:var(--mute);font-size:13px;margin-top:30px}
 </style>
 <main class="wrap">
   <svg id="map" role="img" aria-label="World map of found countries"></svg>
   <p id="mapmsg">Loading the map… Tiny countries are shown as dots.</p>
   <div class="conts" id="conts"></div>
-  <p class="note">Spelling is forgiving: accents, "the", "St/Saint" and common short names (UK, USA, DRC, Czech Republic, Ivory Coast…) all count. 197 countries: the 193 UN members plus Vatican City, Palestine, Kosovo and Taiwan.</p>
+  <p class="note">Spelling is forgiving: accents, "the", "St/Saint" and short names (UK, USA, DRC, Czech Republic, Ivory Coast…) all count. If you misspell a country, the closest match pops up under the box: press Enter or click it to take it. 197 countries: the 193 UN members plus Vatican City, Palestine, Kosovo and Taiwan.</p>
 </main>
 
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
@@ -158,13 +182,16 @@ let CM={};const col=n=>{if(n in CM)return CM[n];let h=0;for(const c of String(n)
 
 // build board once
 const conts=$('conts'),slot={},contCount={};
-for(const cont of Object.keys(RAW)){
+const ORDER=[['Europe','#0000cc'],['Asia','#cc0000'],['Africa','#8e00a8'],['North America','#ff9900'],['South America','#009900'],['Oceania','#3399ff']];
+const COLS=[['Europe'],['Asia'],['Africa'],['North America'],['South America','Oceania']].map(()=>{const d=document.createElement('div');d.className='colm';conts.appendChild(d);return d});
+const COLOF={Europe:0,Asia:1,Africa:2,'North America':3,'South America':4,Oceania:4};
+for(const [cont,cc] of ORDER){
   const list=C.filter(c=>c.cont===cont).sort((a,b)=>a.name.localeCompare(b.name));
-  const sec=document.createElement('section');sec.className='cont';
+  const sec=document.createElement('section');sec.className='cont';sec.style.setProperty('--c',cc);
   sec.innerHTML=`<h2>${cont}<span id="cc-${norm(cont)}">0 / ${list.length}</span></h2><div class="slots"></div>`;
   const box=sec.querySelector('.slots');
   for(const c of list){const d=document.createElement('div');d.className='s';box.appendChild(d);slot[c.id]=d}
-  contCount[cont]=list.length;conts.appendChild(sec);
+  contCount[cont]=list.length;COLS[COLOF[cont]].appendChild(sec);
 }
 $('count').innerHTML=`0<small> / ${TOTAL}</small>`;
 
@@ -260,20 +287,49 @@ function paintMap(){
 })();
 
 
-// typing
-let wait=null;
+// typing: exact names auto-accept; close misspellings are suggested (Enter or click accepts)
+const phon=x=>norm(x).replace(/ph/g,'f').replace(/qu/g,'k').replace(/gu(?=[aeiouy])/g,'g').replace(/ck/g,'k').replace(/c(?=[eiy])/g,'s').replace(/[cq]/g,'k').replace(/x/g,'ks').replace(/z/g,'s').replace(/y/g,'i').replace(/h/g,'').replace(/w/g,'v').replace(/(.)\1+/g,'$1').replace(/([aeiou])[aeiou]+/g,'$1');
+const PK=[...KEY].map(([k,id])=>[k,phon(k),id]);
+const SOUND=new Map();for(const [,pk,id] of PK){if(SOUND.has(pk)&&SOUND.get(pk)!==id)SOUND.set(pk,null);else SOUND.set(pk,id)}
+function osa(a,b){const m=a.length,n=b.length,d=[];for(let i=0;i<=m;i++){d[i]=[i];for(let j=1;j<=n;j++)d[i][j]=i?0:j}
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){const c=a[i-1]===b[j-1]?0:1;d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}
+  return d[m][n]}
+function suggest(t){
+  const raw=norm(t),q=phon(t);if(raw.length<4)return[];
+  const L=q.length,maxd=L<=3?0:L<=5?1:L<=8?2:3,best=new Map();
+  for(const [k,pk,id] of PK){if(found.has(id))continue;const s=osa(q,pk)*10+osa(raw,k);if(!best.has(id)||s<best.get(id))best.set(id,s)}
+  return [...best].filter(([,s])=>Math.floor(s/10)<=maxd).sort((a,b)=>a[1]-b[1]).slice(0,3).map(([id])=>id);
+}
+let wait=null,sugg=[];
+const nameOf=id=>C.find(c=>c.id===id).name;
+function take(id){
+  clearTimeout(wait);if(!playing()||found.has(id))return;
+  const g=$('guess');addFound(id);g.value='';sugg=[];$('hint').innerHTML='';
+  g.classList.add('hit');setTimeout(()=>g.classList.remove('hit'),300);g.focus({preventScroll:true});
+}
+function showHint(){
+  $('hint').innerHTML=sugg.length?'<span>Did you mean</span>'+sugg.map((id,i)=>`<button type="button" data-id="${id}">${esc(nameOf(id))}${i?'':' ↵'}</button>`).join(''):'';
+}
+$('hint').addEventListener('mousedown',e=>{const b=e.target.closest('button');if(b){e.preventDefault();take(b.dataset.id)}});
 function check(force){
   clearTimeout(wait);
-  const g=$('guess'),k=norm(g.value);if(!k||!playing())return;
-  const id=KEY.get(k);
-  if(!id||found.has(id))return;
-  // if this is also the start of another unfound country (Guinea → Guinea-Bissau), give a moment
-  const longer=!force&&[...KEY.entries()].some(([kk,ii])=>kk!==k&&kk.startsWith(k)&&!found.has(ii)&&ii!==id);
-  const accept=()=>{addFound(id);g.value='';g.classList.add('hit');setTimeout(()=>g.classList.remove('hit'),300)};
-  if(longer)wait=setTimeout(accept,900);else accept();
+  const g=$('guess'),k=norm(g.value);sugg=[];
+  if(!k||!playing()){showHint();return}
+  let id=KEY.get(k);
+  if(!id){const s=SOUND.get(phon(g.value));if(s&&k.length>=4)id=s}
+  if(id&&!found.has(id)){
+    // also the start of another unfound country (Guinea → Guinea-Bissau)? give a moment
+    const longer=!force&&PK.some(([kk,,ii])=>kk!==k&&kk.startsWith(k)&&!found.has(ii)&&ii!==id);
+    showHint();
+    if(longer)wait=setTimeout(()=>take(id),900);else take(id);
+    return;
+  }
+  sugg=id?[]:suggest(g.value);
+  if(force&&sugg.length){take(sugg[0]);return}
+  showHint();
 }
 $('guess').addEventListener('input',()=>check(false));
-$('guess').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check(true)}});
+$('guess').addEventListener('keydown',e=>{if(e.key==='Enter'||(e.key==='Tab'&&sugg.length)){e.preventDefault();check(true)}else if(e.key==='Escape'){$('guess').value='';sugg=[];showHint()}});
 $('dur').addEventListener('input',tick);$('dur').addEventListener('change',()=>{$('dur').value=mins()});
 
 
@@ -319,7 +375,7 @@ $('start').addEventListener('click',()=>{
   if(playing()&&!confirmStart())return;
   const dur=mins();
   if(host)host.send({t:'start',dur,by:me});else startGame(dur,me);
-  setTimeout(()=>$('guess').focus(),50);
+  setTimeout(()=>$('guess').focus({preventScroll:true}),50);
 });
 let armed=0;
 function confirmStart(){if(now()-armed<3000)return true;armed=now();$('start').textContent='Click again to restart';return false}
