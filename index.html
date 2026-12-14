@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Game Hub</title>
-<meta name="claude:search" content="A game hub of small online party games played with a lobby code. Word Ladder is a co-op word chain game, Footballer Letters has players pick letters and name a footballer using as many as possible, Club Nation Position is a football trivia race to name players who fit a club, nation and position, and Name Every Country is a timed world-map quiz like JetPunk. Bright cobalt, butter-yellow letter tiles and a pitch-green football board.">
+<meta name="claude:search" content="A game hub of small online party games played with a lobby code. Word Ladder is a co-op word chain game, Footballer Letters has players pick letters and name a footballer using as many as possible, Last Man Standing is a secret-killer survival game with shrinking options, Club Nation Position is a football trivia race to name players who fit a club, nation and position, and Name Every Country is a timed world-map quiz like JetPunk. Bright cobalt, butter-yellow letter tiles and a pitch-green football board.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Nunito:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f6f7fb,#0b1129);--card:light-dark(#fff,#151d3f);--ink:light-dark(#121736,#eef0ff);--soft:light-dark(#5a6189,#a6acd4);--line:light-dark(#dde1f0,#28315e);--blue:light-dark(#2346d8,#3b5cf0);--blue2:light-dark(#1a36ad,#2a47c9);--tile:#ffe27a;--tileink:#3a2a00;--coral:#ff6b4a;--pitch:light-dark(#178a4c,#14783f);--ok:#14a46c;--bad:light-dark(#d63a2b,#ff7a6b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -171,14 +171,15 @@ main{max-width:1240px;margin:auto;padding:24px 20px 60px}
   <div class="hero"><div class="in">
     <div>
       <h2>Game night, one link.</h2>
-      <p>Four quick multiplayer games for 2 to 6 friends. One person creates a lobby, everyone else types the code, and you're playing in seconds on any phone or laptop.</p>
+      <p>Five quick multiplayer games for 2 to 10 friends. One person creates a lobby, everyone else types the code, and you're playing in seconds on any phone or laptop.</p>
       <div class="cta"><button class="warm" id="heroGames">Choose a game</button><button class="alt" data-go="countries">Play solo</button></div>
     </div>
     <div class="ha-grid" id="heroArt">
       <button class="ha ha-wl" data-go="word-ladder"><div><div class="trow"><div class="t">c</div><div class="t">o</div><div class="t">l</div><div class="t">d</div></div><div class="trow" style="margin-top:6px"><div class="t goal">w</div><div class="t goal">a</div><div class="t goal">r</div><div class="t goal">m</div></div></div><span>Word Ladder</span></button>
       <button class="ha ha-fb" data-go="football"><div class="trow"><div class="t">k</div><div class="t">a</div><div class="t">n</div><div class="t">e</div></div><span>Footballer Letters</span></button>
-      <button class="ha ha-cn" data-go="cnp"><div class="ha-chips"><b>Arsenal</b><b>France</b><b>Forward</b></div><span>Club, Nation, Position</span></button>
+      <button class="ha ha-cn" data-go="cnp"><div class="ha-chips"><b>Arsenal</b><b>England</b><b>RW</b></div><span>Club, Nation, Position</span></button>
       <button class="ha ha-cq" data-go="countries"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="38" fill="#3b5cf0"/><path d="M20 26c8-6 18-4 22 2s-4 10 2 14 14-2 16 6-8 16-16 16" fill="none" stroke="#ffe27a" stroke-width="7" stroke-linecap="round"/><circle cx="58" cy="26" r="6" fill="#ffe27a"/><ellipse cx="42" cy="42" rx="38" ry="14" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/><ellipse cx="42" cy="42" rx="14" ry="38" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/></svg><span>Name Every Country</span></button>
+      <button class="ha ha-lm" data-go="last-man"><div class="ha-lm-row"><b>Heads</b><b class="k">Tails</b><em>Round 7 · 50% safe</em></div><span>Last Man Standing</span></button>
     </div>
   </div></div>
   <h2 style="font-size:30px;margin-bottom:16px" id="gamesHead" tabindex="-1">Games</h2>
@@ -388,30 +389,36 @@ main{max-width:1240px;margin:auto;padding:24px 20px 60px}
 
 
 <style>
-.cn-combo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:18px;background:var(--pitch);border-radius:20px}
-.cn-slot{background:rgba(255,255,255,.12);border-radius:14px;padding:12px;color:#fff;min-height:92px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
-.cn-slot small{font-weight:800;font-size:13px;opacity:.85}
-.cn-slot b{font:600 clamp(17px,2.6vw,24px)/1.1 Fredoka,sans-serif}
-.cn-slot.set{background:var(--tile);color:var(--tileink)}
-.cn-slot.now{outline:3px dashed #fff;outline-offset:-3px}
-.cn-slot span{font-size:13px;opacity:.85;font-weight:700}
-@media(max-width:520px){.cn-combo{grid-template-columns:minmax(0,1fr)}.cn-slot{min-height:0}}
-.chips{display:flex;flex-wrap:wrap;gap:8px;max-height:340px;overflow:auto;padding:2px}
-.chips button{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);font-weight:700;padding:8px 14px}
-.chips button:hover{box-shadow:inset 0 0 0 2px var(--blue)}
-.chips button small{color:var(--soft);font-weight:700;margin-left:6px}
-.cn-timer{font:700 40px/1 Fredoka,sans-serif;color:var(--blue);font-variant-numeric:tabular-nums}
-.cn-timer.low{color:var(--coral)}
-.claims{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
-.claims li{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:99px;padding:4px 12px 4px 4px;font-weight:700;font-size:15px}
-.claims .av{width:26px;height:26px;font-size:13px}
-.missed{color:var(--soft);font-size:15px;margin:0}
+.cn-combo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:18px;border-radius:24px;background:linear-gradient(150deg,#1f9a58,#0f6b3a);box-shadow:var(--sh-3)}
+.cn-slot{perspective:900px;min-height:118px}
+.cn-card{position:relative;height:100%;min-height:118px;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.cn-slot.set .cn-card{transform:rotateY(180deg)}
+.cn-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.cn-front{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.22)}
+.cn-back{transform:rotateY(180deg);background:linear-gradient(160deg,#fff1b0,#ffd95a);color:#3a2a00;box-shadow:inset 0 1px 0 #fff,0 10px 24px -10px rgba(0,0,0,.5)}
+.cn-face small{font-weight:800;font-size:12px;letter-spacing:.02em;opacity:.8}
+.cn-face b{font:700 clamp(18px,2.6vw,26px)/1.1 var(--fh)}
+.cn-face span{font-size:13px;font-weight:700;opacity:.85}
+.cn-front .q{font:700 40px/1 var(--fh);opacity:.5}
+.cn-slot.mine .cn-front{border:2px dashed #fff}
+@media(max-width:560px){.cn-combo{grid-template-columns:minmax(0,1fr)}.cn-slot,.cn-card{min-height:92px}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;max-height:300px;overflow:auto;padding:4px}
+.chips button{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line),0 2px 0 var(--line);font-weight:700;padding:8px 14px;min-height:40px}
+.chips button:hover{box-shadow:inset 0 0 0 2px var(--blue),0 2px 0 var(--blue)}
+.chips button[aria-pressed=true]{background:var(--blue);color:#fff;box-shadow:0 3px 0 var(--blue2)}
+.chips button small{opacity:.65;font-weight:700;margin-left:6px}
+.pickbox{display:grid;gap:10px;padding:16px;border-radius:16px;background:var(--bg)}
+.pickbox h3{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.pickbox h3 em{font-style:normal;font-size:14px;color:var(--ok);font-weight:800}
+.ticks{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.ticks span{font-size:13px;font-weight:800;padding:3px 10px;border-radius:99px;background:var(--line);color:var(--soft)}
+.ticks span.y{background:var(--ok);color:#fff}
 </style>
 <section id="v-cn-menu" class="hide">
   <div class="wl-wrap">
     <div class="panel">
       <h2>Club, Nation, Position</h2>
-      <p class="muted" style="margin:0">Each round one player picks a club, one picks a nation and one picks a position. Then everyone races to name footballers who played for that club, come from that nation and play in that position. Each footballer can only be claimed once, so be quick.</p>
+      <p class="muted" style="margin:0">Each round three players secretly pick a club, a nation and a position. Nobody sees the picks until all three are in, then they're revealed together. Everyone names one footballer and scores 1 point for each pick he matches: club, nation and position. First to the target wins.</p>
       <label class="field">Your name<input id="cnName" maxlength="14" autocomplete="nickname" placeholder="e.g. Sam"></label>
       <div><button id="cnCreate">Create online lobby</button></div>
       <p class="err" id="cnErrCreate"></p>
@@ -421,13 +428,13 @@ main{max-width:1240px;margin:auto;padding:24px 20px 60px}
       <label class="field">Game code<input id="cnCodeIn" maxlength="5" autocomplete="off" placeholder="ABCDE" style="text-transform:uppercase;letter-spacing:.2em;font-weight:800"></label>
       <div><button id="cnJoin">Join game</button></div>
       <p class="err" id="cnErrJoin"></p>
-      <h3>Rules</h3>
+      <h3>Example</h3>
+      <p class="muted" style="margin:0">The picks are Arsenal, England and RW. Saka matches all three for 3 points. Messi is only a right winger, so he's worth 1.</p>
       <ol class="rules">
-        <li>The picking jobs rotate every round. With 2 players, one of you picks both the club and the position.</li>
-        <li>Each correct footballer is 1 point. Spelling is checked after you submit.</li>
-        <li>Most points after the last round wins.</li>
+        <li>Picking jobs rotate every round. With 2 players, one of you picks two things.</li>
+        <li>Spelling is checked after you submit, and each footballer can be used once per game.</li>
       </ol>
-      <p class="muted" style="margin:0;font-size:14px">Player data comes from Transfermarkt and covers 37 big European clubs, mostly from the 1990s onwards. Nation means any country the player holds citizenship of.</p>
+      <p class="muted" style="margin:0;font-size:14px">Player data comes from Transfermarkt: about 25,000 players and 75 clubs, mostly from the 1990s onwards. Position is each player's main position. Nation means any country the player holds citizenship of.</p>
     </div>
   </div>
 </section>
@@ -439,7 +446,7 @@ main{max-width:1240px;margin:auto;padding:24px 20px 60px}
       <div class="code" id="cnLbCode"></div>
       <div class="inline"><button class="alt" id="cnCopy">Copy code</button><span class="muted" id="cnCopyMsg"></span></div>
       <p class="muted" style="margin:0">Friends open this site, choose Club, Nation, Position and enter the code. 2 to 6 players. Keep this tab open while you play: the lobby lives in your browser.</p>
-      <div class="inline" id="cnSettings"><label class="field">Rounds<select id="cnRounds"><option>3</option><option selected>5</option><option>7</option><option>10</option></select></label><label class="field">Seconds per round<select id="cnSecs"><option>45</option><option selected>60</option><option>90</option><option>120</option></select></label></div>
+      <div class="inline" id="cnSettings"><label class="field">Points to win<select id="cnTarget"><option>10</option><option selected>15</option><option>20</option><option>25</option></select></label></div>
       <div class="inline"><button id="cnStart">Start game</button><button class="alt" id="cnLeave">Leave</button></div>
       <p class="err" id="cnErrLobby"></p>
     </div>
@@ -459,7 +466,94 @@ main{max-width:1240px;margin:auto;padding:24px 20px 60px}
     <div class="panel">
       <h3 id="cnRoundTxt">Round 1</h3>
       <div class="sb" id="cnScores"></div>
+      <p class="muted" style="margin:0;font-size:14px" id="cnTargetTxt"></p>
       <div class="inline"><button class="alt" id="cnExit" type="button">Exit to menu</button></div>
+    </div>
+  </div>
+</section>
+
+
+<style>
+.lm-stage{border-radius:26px;padding:22px;color:#fff;position:relative;overflow:hidden;
+  background:radial-gradient(520px 260px at 50% -10%,rgba(255,80,80,.35),transparent 70%),linear-gradient(165deg,#2a0d17,#120610 60%,#07040a);box-shadow:var(--sh-3),inset 0 1px 0 rgba(255,255,255,.08)}
+.lm-stage h2{font-size:clamp(24px,3.6vw,34px);margin:6px 0 2px;color:#fff}
+.lm-rounds{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.lm-rounds span{flex:1;min-width:34px;text-align:center;padding:6px 0;border-radius:10px;background:rgba(255,255,255,.07);font-size:12px;font-weight:800;color:rgba(255,255,255,.55)}
+.lm-rounds span b{display:block;font:700 16px var(--fh);color:#fff;opacity:.6}
+.lm-rounds span.now{background:linear-gradient(180deg,#ff5a5f,#c81e3a);color:#fff;box-shadow:0 0 18px rgba(255,70,90,.6)}
+.lm-rounds span.now b{opacity:1}
+.lm-rounds span.done{opacity:.45}
+.lm-role{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;font-weight:800;font-size:14px;background:rgba(255,255,255,.1)}
+.lm-role.k{background:linear-gradient(180deg,#ff5a5f,#c81e3a);box-shadow:0 0 22px rgba(255,70,90,.55)}
+.lm-role.d{background:rgba(255,255,255,.06);color:rgba(255,255,255,.6)}
+.lm-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:14px;perspective:900px}
+.lm-opts button{min-height:64px;border-radius:16px;font:700 16px/1.15 var(--fh);color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 0 0 1px rgba(255,255,255,.12),0 5px 0 rgba(0,0,0,.45),0 14px 24px -14px rgba(0,0,0,.8);padding:10px}
+.lm-opts button:hover{transform:translateY(-3px) rotateX(6deg)}
+.lm-opts button[aria-pressed=true]{background:linear-gradient(180deg,#ffd84d,#f5b81c);color:#2b1d00;box-shadow:inset 0 1px 0 #fff6,0 5px 0 #a8770c,0 0 26px rgba(255,216,77,.5)}
+.lm-opts.k button[aria-pressed=true]{background:linear-gradient(180deg,#ff6a6f,#c81e3a);color:#fff;box-shadow:inset 0 1px 0 #fff4,0 5px 0 #7d0f22,0 0 26px rgba(255,70,90,.6)}
+.lm-opts button:disabled{opacity:1;cursor:default}
+.lm-opts button.kill{background:linear-gradient(180deg,#ff6a6f,#c81e3a);color:#fff;box-shadow:0 5px 0 #7d0f22,0 0 30px rgba(255,70,90,.7);animation:lmPulse 1s ease-in-out 3}
+.lm-opts button.dim{opacity:.35}
+.lm-opts button small{display:block;font:600 12px var(--fb);opacity:.85;margin-top:4px}
+@keyframes lmPulse{50%{transform:scale(1.06)}}
+.lm-timer{font:700 30px/1 var(--fh);font-variant-numeric:tabular-nums}
+.lm-timer.low{color:#ff6a6f}
+.lm-msg{margin:12px 0 0;font-weight:700;color:rgba(255,255,255,.85)}
+.lm-ppl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lm-ppl li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--card2);border:1px solid var(--line);font-weight:700}
+.lm-ppl li.dead{opacity:.5}.lm-ppl li.dead span.n{text-decoration:line-through}
+.lm-ppl .pill.k{background:#c81e3a;color:#fff}
+.lm-hist{display:grid;gap:8px;margin:0;padding:0;list-style:none;font-size:14px;color:var(--soft)}
+.lm-hist b{color:var(--ink)}
+</style>
+<section id="v-lm-menu" class="hide">
+  <div class="wl-wrap">
+    <div class="panel">
+      <h2>Last Man Standing</h2>
+      <p class="muted" style="margin:0">Every round one living player is secretly the killer. Everyone gets the same question with a list of answers. The killer picks one in secret, and anyone who picks the same answer dies. There are fewer answers every round, from 10 options down to heads or tails. Anyone still alive after 7 rounds wins. If only one player is left standing, that player wins.</p>
+      <label class="field">Your name<input id="lmName" maxlength="14" autocomplete="nickname" placeholder="e.g. Sam"></label>
+      <div><button id="lmCreate">Create online lobby</button></div>
+      <p class="err" id="lmErrCreate"></p>
+    </div>
+    <div class="panel">
+      <h2>Join a lobby</h2>
+      <label class="field">Game code<input id="lmCodeIn" maxlength="5" autocomplete="off" placeholder="ABCDE" style="text-transform:uppercase;letter-spacing:.2em;font-weight:800"></label>
+      <div><button id="lmJoin">Join game</button></div>
+      <p class="err" id="lmErrJoin"></p>
+      <h3>How the odds shrink</h3>
+      <div class="sb" id="lmOdds"></div>
+      <p class="muted" style="margin:0;font-size:14px">2 to 10 players. You have 25 seconds to pick each round. If you don't pick in time, the game picks for you.</p>
+    </div>
+  </div>
+</section>
+
+<section id="v-lm-lobby" class="hide">
+  <div class="wl-wrap">
+    <div class="panel" style="align-items:flex-start">
+      <span class="muted" style="font-weight:800">Game code</span>
+      <div class="code" id="lmLbCode"></div>
+      <div class="inline"><button class="alt" id="lmCopy">Copy code</button><span class="muted" id="lmCopyMsg"></span></div>
+      <p class="muted" style="margin:0">Friends open this site, choose Last Man Standing and enter the code. 2 to 10 players. Keep this tab open while you play: the lobby lives in your browser.</p>
+      <div class="inline"><button id="lmStart">Start game</button><button class="alt" id="lmLeave">Leave</button></div>
+      <p class="err" id="lmErrLobby"></p>
+    </div>
+    <div class="panel">
+      <h3 id="lmLbCount">Players</h3>
+      <ul class="plist" id="lmLbPlayers"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="v-lm-game" class="hide">
+  <div class="board">
+    <div class="lm-stage" id="lmStage"></div>
+    <div class="panel">
+      <h3 id="lmAliveTxt">Players</h3>
+      <ul class="lm-ppl" id="lmPpl"></ul>
+      <h3>Rounds so far</h3>
+      <ul class="lm-hist" id="lmHist"></ul>
+      <div class="inline"><button class="alt" id="lmExit" type="button">Exit to menu</button></div>
     </div>
   </div>
 </section>
@@ -737,6 +831,131 @@ main{max-width:1240px;margin:auto;padding:24px 20px 60px}
 </section>
 </main>
 
+<style>
+/* ===== Theme layer: modern 3D look across the whole hub ===== */
+:root{
+  --fh:Outfit,Nunito,system-ui,sans-serif;--fb:Inter,system-ui,sans-serif;
+  --bg:light-dark(#eef1f8,#070b1a);--card:light-dark(#ffffff,#10172f);--card2:light-dark(#f6f8fd,#0c1228);
+  --ink:light-dark(#0e1330,#eef1ff);--soft:light-dark(#5b6386,#9aa3cc);--line:light-dark(#e0e5f2,#232c50);
+  --blue:light-dark(#2b4cf2,#4767ff);--blue2:light-dark(#1b33b8,#2c45cf);--coral:#ff6a48;--coral2:#d9472a;
+  --ok:#12a86b;--pitch:#16924f;--tile:#ffd84d;--tileink:#3b2a00;
+  --sh-1:0 1px 2px rgba(14,19,48,.06),0 4px 12px -4px rgba(14,19,48,.10);
+  --sh-2:0 1px 0 rgba(255,255,255,.6) inset,0 2px 4px rgba(14,19,48,.05),0 18px 40px -18px rgba(14,19,48,.28);
+  --sh-3:0 30px 60px -24px rgba(20,35,120,.55),0 12px 24px -12px rgba(0,0,0,.25);
+  --r:22px;
+}
+body{font-family:var(--fb);background:
+  radial-gradient(900px 520px at 8% -8%,color-mix(in srgb,var(--blue) 22%,transparent),transparent 70%),
+  radial-gradient(800px 480px at 100% 4%,color-mix(in srgb,var(--coral) 14%,transparent),transparent 70%),var(--bg);background-attachment:fixed}
+h1,h2,h3,.code,.t,.turnbox,#wordIn,.stats b,.sb b,.res .pts,.res .ans,.az button,.cn-timer,.cn-face b,.ha>span,.ladder .dots{font-family:var(--fh)!important;letter-spacing:-.01em}
+h2{font-weight:700}h3{font-weight:600}
+
+/* header: frosted glass */
+header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line);color:var(--ink)}
+header .in{padding:12px 20px}
+header h1{font-size:22px;font-weight:700;display:flex;align-items:center;gap:10px}
+header h1::before{content:"G";display:grid;place-items:center;width:34px;height:34px;border-radius:10px;font-size:19px;color:#fff;background:linear-gradient(160deg,#5a7bff,var(--blue2));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 3px 0 #13278f,0 8px 16px -6px rgba(43,76,242,.6);transform:rotate(-6deg)}
+header .crumb{color:var(--soft);font-weight:600;opacity:1}
+
+/* buttons: pressable 3D */
+button{border-radius:14px;font-family:var(--fb);font-weight:700;letter-spacing:.005em;background:linear-gradient(180deg,#4f6dff,var(--blue));color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 4px 0 var(--blue2),0 12px 22px -10px rgba(43,76,242,.7);transition:transform .12s,box-shadow .12s,filter .12s}
+button:hover{filter:brightness(1.06);transform:translateY(-1px)}
+button:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 1px 0 var(--blue2),0 4px 10px -6px rgba(43,76,242,.6)}
+button:disabled{transform:none;box-shadow:none}
+button.alt{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line),0 3px 0 var(--line),0 8px 16px -12px rgba(14,19,48,.4)}
+button.alt:active{box-shadow:inset 0 0 0 1.5px var(--line),0 1px 0 var(--line)}
+button.warm{background:linear-gradient(180deg,#ff8566,var(--coral));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 4px 0 var(--coral2),0 12px 22px -10px rgba(255,106,72,.8)}
+input,select{border-radius:14px;border:1.5px solid var(--line);background:var(--card);box-shadow:inset 0 2px 4px rgba(14,19,48,.05);transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 22%,transparent)}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 60%,transparent);outline-offset:3px}
+
+/* hero: 3D card stack */
+.hero{background:
+  radial-gradient(600px 300px at 85% 20%,rgba(255,216,77,.22),transparent 70%),
+  radial-gradient(500px 340px at 10% 110%,rgba(255,106,72,.35),transparent 70%),
+  linear-gradient(135deg,#1a35d6,#2b4cf2 55%,#4567ff);position:relative;overflow:hidden;padding:64px 20px 72px}
+.hero::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse at 70% 40%,#000 20%,transparent 75%);pointer-events:none}
+.hero .in{position:relative;z-index:1}
+.hero h2{font-size:clamp(40px,6.4vw,64px);font-weight:800;line-height:1;text-shadow:0 6px 30px rgba(0,0,0,.25)}
+.ha-grid{perspective:1400px;transform-style:preserve-3d}
+.ha{transform:rotateX(var(--rx,10deg)) rotateY(var(--ry,-14deg)) translateZ(0);transform-style:preserve-3d;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s;border-radius:22px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 0 0 1px rgba(255,255,255,.12),0 26px 40px -20px rgba(0,0,20,.65),0 8px 0 -2px rgba(0,0,30,.25)}
+.ha:hover{transform:rotateX(0) rotateY(0) translateY(-6px) scale(1.02)}
+.ha:nth-child(2){animation:bob 6s ease-in-out infinite .4s}.ha:nth-child(3){animation:bob 6s ease-in-out infinite 1.1s}.ha:nth-child(1){animation:bob 6s ease-in-out infinite}.ha:nth-child(4){animation:bob 6s ease-in-out infinite 1.6s}
+@keyframes bob{50%{translate:0 -6px}}
+.ha-wl{background:linear-gradient(150deg,#2741c9,#16248a)}.ha-fb{background:linear-gradient(150deg,#1fa75f,#0e6a39)}.ha-cn{background:linear-gradient(150deg,#ff8566,#e24a2b)}.ha-cq{background:linear-gradient(150deg,#1a2b7a,#0a1240)}
+.ha>*{transform:translateZ(30px)}
+
+/* game cards */
+.games{gap:22px}
+.g{border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(180deg,var(--card),var(--card2));box-shadow:var(--sh-2);padding:24px;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s;transform:perspective(900px) rotateX(var(--rx,0)) rotateY(var(--ry,0))}
+.g:hover{box-shadow:0 30px 60px -28px rgba(20,35,120,.5),var(--sh-1)}
+.g.live{border-color:var(--line)}
+.g .tag{background:color-mix(in srgb,var(--ok) 14%,transparent)!important;color:var(--ok)!important}
+.g h3{font-size:24px;font-weight:700}
+
+/* panels */
+.panel{border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(180deg,var(--card),var(--card2));box-shadow:var(--sh-2);padding:26px;gap:16px}
+.panel h2{font-size:30px}
+.plist li{background:var(--card2);border:1px solid var(--line);border-radius:14px}
+.av{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 8px -2px rgba(0,0,0,.3)}
+.pill{background:color-mix(in srgb,var(--blue) 12%,transparent);color:var(--blue)}
+.code{background:linear-gradient(180deg,#5b78ff,var(--blue2));-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+.seg button{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line),0 3px 0 var(--line)}
+.seg button[aria-pressed=true]{background:linear-gradient(180deg,#4f6dff,var(--blue));color:#fff;box-shadow:0 3px 0 var(--blue2)}
+.stats div{background:var(--card);border:1px solid var(--line);box-shadow:var(--sh-1);border-radius:16px}
+.sb .bar{background:color-mix(in srgb,var(--line) 70%,transparent);height:10px}
+.sb .bar i{background:linear-gradient(90deg,#22c07a,var(--pitch));box-shadow:0 0 12px rgba(34,192,122,.5)}
+.win{background:linear-gradient(135deg,#1cc07a,#0e8a55);border-radius:20px;box-shadow:0 20px 40px -20px rgba(18,168,107,.8),inset 0 1px 0 rgba(255,255,255,.25);padding:22px}
+.win.lost{background:linear-gradient(135deg,#ff8566,#d9472a);box-shadow:0 20px 40px -20px rgba(217,71,42,.8)}
+.res li{background:var(--card2);border:1px solid var(--line);border-radius:16px}
+.ok-box{border:1px solid color-mix(in srgb,var(--ok) 35%,transparent);background:color-mix(in srgb,var(--ok) 10%,var(--card))}
+
+/* 3D letter tiles */
+.t{background:linear-gradient(180deg,#fff2b3,#ffd84d 60%,#f5c933);color:var(--tileink);border-radius:12px;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.85),inset 0 -3px 0 rgba(120,80,0,.12),0 5px 0 #c4951b,0 12px 18px -8px rgba(0,0,0,.45);font-weight:700}
+.t.ch{background:linear-gradient(180deg,#ff9a80,var(--coral));color:#fff;box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 5px 0 var(--coral2),0 12px 18px -8px rgba(0,0,0,.45)}
+.t.goal{background:linear-gradient(180deg,#ffffff,#e6ebff);color:var(--blue2);box-shadow:inset 0 2px 0 #fff,0 5px 0 #aebbf2,0 12px 18px -8px rgba(0,0,0,.45)}
+.t.lit{background:linear-gradient(180deg,#5ee0a0,var(--ok));color:#fff;box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 5px 0 #0a7048,0 12px 18px -8px rgba(0,0,0,.45);transform:translateY(-3px)}
+.t.q{background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+.t.hit{outline:none;box-shadow:inset 0 0 0 3px #22c07a,inset 0 2px 0 rgba(255,255,255,.85),0 5px 0 #c4951b,0 12px 18px -8px rgba(0,0,0,.45)}
+.ladder,.fb-letters{border-radius:26px;box-shadow:var(--sh-3),inset 0 1px 0 rgba(255,255,255,.15)}
+.ladder{background:radial-gradient(500px 260px at 50% 0%,rgba(255,255,255,.14),transparent 70%),linear-gradient(160deg,#2b4cf2,#1525a0)}
+.fb-letters,.cn-combo{background:repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 48px,transparent 48px 96px),radial-gradient(500px 240px at 50% 0%,rgba(255,255,255,.16),transparent 70%),linear-gradient(160deg,#1fa75f,#0c5f33)}
+.az button{background:linear-gradient(180deg,#fff2b3,#ffd84d);color:var(--tileink);box-shadow:inset 0 2px 0 rgba(255,255,255,.85),0 4px 0 #c4951b,0 8px 14px -8px rgba(0,0,0,.4)}
+.az button[aria-pressed=true]{background:linear-gradient(180deg,#ff9a80,var(--coral));color:#fff;box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 4px 0 var(--coral2)}
+.chips button{border-radius:12px}
+@media (hover:hover){.t:not(.q){transition:transform .2s}.trow .t:hover,.fb-letters .t:hover{transform:translateY(-4px) rotate(-3deg)}}
+
+/* ===== Name Every Country: same look ===== */
+#v-cq{background:transparent;--bg:var(--card)}
+#v-cq .cq-head{background:radial-gradient(600px 300px at 85% 0%,rgba(255,216,77,.18),transparent 70%),radial-gradient(500px 340px at 0% 120%,rgba(255,106,72,.3),transparent 70%),linear-gradient(135deg,#1a35d6,#2b4cf2 55%,#4567ff)}
+#v-cq .cq-head h1{font-weight:800;font-size:clamp(34px,5.4vw,56px);text-shadow:0 6px 30px rgba(0,0,0,.25)}
+#v-cq .side{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 20px 40px -24px rgba(0,0,30,.6);backdrop-filter:blur(6px)}
+#v-cq .go{background:linear-gradient(180deg,#ff8566,var(--coral));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 4px 0 var(--coral2),0 10px 20px -10px rgba(255,106,72,.8);border-radius:14px}
+#v-cq .ghost{border-radius:14px;box-shadow:0 3px 0 rgba(0,0,40,.25);border:1.5px solid rgba(255,255,255,.45);background:rgba(255,255,255,.06)}
+#v-cq button:active{transform:translateY(3px)}
+#v-cq #cq-me,#v-cq #cq-dur,#v-cq #cq-codeIn,#v-cq #cq-guess{border-radius:14px;box-shadow:inset 0 2px 4px rgba(0,0,0,.08),0 6px 18px -10px rgba(0,0,0,.4)}
+#v-cq .chip{border-radius:16px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2)}
+#v-cq #cq-bar{background:color-mix(in srgb,#14268f 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.12);box-shadow:0 14px 30px -16px rgba(0,0,30,.6)}
+#v-cq #cq-map{border-radius:24px;box-shadow:var(--sh-2);border:1px solid var(--line);background:var(--card)}
+#v-cq .cont{border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--sh-2)}
+#v-cq .cont h2{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 85%,#fff),var(--c));box-shadow:inset 0 -1px 0 rgba(0,0,0,.15);font-family:var(--fh)!important;font-weight:600;font-size:16px}
+#v-cq .s{border-top-color:var(--line)}
+#v-cq .note{color:var(--soft)}
+@media (prefers-reduced-motion:reduce){.ha{animation:none!important;transform:none!important}.g{transform:none!important}}
+.hero .cta .alt{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),0 3px 0 rgba(0,0,40,.3)}
+#v-cq #cq-bar{top:58px}
+.cn-slot.mine .q{opacity:1;font-size:clamp(20px,2.6vw,28px);line-height:1.1}
+
+.ha-lm{grid-column:span 2;min-height:120px;background:radial-gradient(300px 120px at 80% 0%,rgba(255,70,90,.45),transparent 70%),linear-gradient(150deg,#3a0d1b,#120610)}
+.ha:nth-child(5){animation:bob 6s ease-in-out infinite 2.1s}
+.ha-lm-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ha-lm-row b{padding:6px 14px;border-radius:10px;background:rgba(255,255,255,.14);font-size:15px;box-shadow:0 3px 0 rgba(0,0,0,.4)}
+.ha-lm-row b.k{background:linear-gradient(180deg,#ff6a6f,#c81e3a);box-shadow:0 3px 0 #7d0f22,0 0 18px rgba(255,70,90,.6)}
+.ha-lm-row em{font-style:normal;font-size:13px;font-weight:700;opacity:.75}
+</style>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -751,15 +970,16 @@ const me={id:sp||rid(12),name:store.get('gh_name')||''};try{sessionStorage.setIt
 const GAMES=[
   {id:'word-ladder',name:'Word Ladder',desc:'Co-op, 2–5 players online. Change one letter at a time to reach the target word.',live:true},
   {id:'football',name:'Footballer Letters',desc:'2–6 players online. Everyone picks a letter, then name a footballer using as many as you can. First to 15 wins.',live:true},
-  {id:'cnp',name:'Club, Nation, Position',desc:'2–6 players online. Three of you set a club, a nation and a position, then race to name players who fit all three.',live:true},
+  {id:'cnp',name:'Club, Nation, Position',desc:'2–6 players online. Secret picks of a club, a nation and a position, revealed together. Name a footballer: 1 point for each one he matches.',live:true},
+  {id:'last-man',name:'Last Man Standing',desc:'2–10 players online. A secret killer each round. Pick a different answer from theirs to survive. 7 rounds, fewer options every round.',live:true},
   {id:'countries',name:'Name Every Country',desc:'Race the clock to name all 197 countries together, solo or online, with a live world map.',live:true},
 ];
 $('gameList').innerHTML=GAMES.map(g=>`<div class="g ${g.live?'live':''}"><span class="tag">Play now</span><h3>${g.name}</h3><p>${g.desc}</p>${g.live?`<button data-go="${g.id}">Play</button>`:''}</div>`).join('');
 $('heroGames').onclick=()=>{$('gamesHead').scrollIntoView({behavior:'smooth'});$('gamesHead').focus({preventScroll:true})};
 
-const views=['v-home','v-wl-menu','v-wl-lobby','v-wl-game','v-fb-menu','v-fb-lobby','v-fb-game','v-cn-menu','v-cn-lobby','v-cn-game','v-cq'];let curView='';
-function show(v){if(v===curView)return;curView=v;views.forEach(x=>$(x).classList.toggle('hide',x!==v));$('crumb').textContent=v==='v-home'?'':v.startsWith('v-wl')?'/ Word Ladder':v.startsWith('v-fb')?'/ Footballer Letters':v.startsWith('v-cn')?'/ Club, Nation, Position':'/ Name Every Country';window.scrollTo(0,0)}
-function route(){const h=location.hash.slice(1);if(h==='word-ladder'){if(!L)show('v-wl-menu')}else if(h==='football'){if(!F)show('v-fb-menu');else fbRender()}else if(h==='cnp'){if(!C)show('v-cn-menu');else cnRender()}else if(h==='countries'){show('v-cq')}else{leaveQuiet();if(F)fbLeave();if(C)cnLeave();show('v-home')}}
+const views=['v-home','v-wl-menu','v-wl-lobby','v-wl-game','v-fb-menu','v-fb-lobby','v-fb-game','v-cn-menu','v-cn-lobby','v-cn-game','v-lm-menu','v-lm-lobby','v-lm-game','v-cq'];let curView='';
+function show(v){if(v===curView)return;curView=v;views.forEach(x=>$(x).classList.toggle('hide',x!==v));$('crumb').textContent=v==='v-home'?'':v.startsWith('v-wl')?'/ Word Ladder':v.startsWith('v-fb')?'/ Footballer Letters':v.startsWith('v-cn')?'/ Club, Nation, Position':v.startsWith('v-lm')?'/ Last Man Standing':'/ Name Every Country';window.scrollTo(0,0)}
+function route(){const h=location.hash.slice(1);if(h==='word-ladder'){if(!L)show('v-wl-menu')}else if(h==='football'){if(!F)show('v-fb-menu');else fbRender()}else if(h==='cnp'){if(!C)show('v-cn-menu');else cnRender()}else if(h==='last-man'){if(!M)show('v-lm-menu');else lmRender()}else if(h==='countries'){show('v-cq')}else{leaveQuiet();if(F)fbLeave();if(C)cnLeave();if(M)lmLeave();show('v-home')}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){location.hash=b.dataset.go;route()}});
 $('logo').onclick=()=>{location.hash='home';route()};
 $('logo').onkeydown=e=>{if(e.key==='Enter')$('logo').click()};
@@ -801,7 +1021,7 @@ function needName(errEl){const n=$('nm').value.trim();if(!n){$(errEl).textConten
   $('btnCreate').disabled=$('btnJoin').disabled=!db;
   $('onlineNote').textContent=db?'Online play is ready.':'Couldn’t load the multiplayer library, so only pass-and-play works.';
   if(!db){$('btnCreate').disabled=true;$('btnJoin').disabled=true}
-  $('fbCreate').disabled=$('fbJoin').disabled=!db;$('cnCreate').disabled=$('cnJoin').disabled=!db;
+  $('fbCreate').disabled=$('fbJoin').disabled=!db;$('cnCreate').disabled=$('cnJoin').disabled=!db;$('lmCreate').disabled=$('lmJoin').disabled=!db;
   $('fbNote').textContent=db?'Online play is ready.':'Couldn’t load the multiplayer library. Check your internet connection.';
 })();
 
@@ -1252,23 +1472,30 @@ let CND=null,cnLoading=null;
 function loadCnp(){
   if(cnLoading)return cnLoading;
   cnLoading=fetch('cnp.json').then(r=>r.json()).then(d=>{
-    d.players.forEach(p=>{p.apps=p[3].reduce((a,c)=>a+c[1],0);p.keys=[fnorm(p[0])];const pr=p[0].split(' ');if(pr.length>1){const s=fnorm(pr.slice(1).join(' '));if(s.length>=3)p.keys.push(s)}});
+    const A=new Map(),ALL=[];
+    d.players.forEach((p,i)=>{const add=k=>{if(k.length<3)return;ALL.push([k,i]);if(!A.has(k))A.set(k,i)};
+      add(fnorm(p[0]));const pr=p[0].split(' ');if(pr.length>1){add(fnorm(pr.slice(1).join(' ')));if(pr.length>2)add(fnorm(pr[pr.length-1]))}});
+    d.A=A;d.ALL=ALL;d.natSorted=d.nations.map((n,i)=>[n,i]).sort((a,b)=>a[0].localeCompare(b[0]));
     CND=d;
   });
   return cnLoading;
 }
-const cnCands=(c,n,ps)=>CND.players.map((p,i)=>[p,i]).filter(([p])=>p[2]===ps&&p[1].includes(n)&&p[3].some(x=>x[0]===c));
-function cnFind(raw,list){
-  const q=fnorm(raw);if(q.length<3)return null;const one=!/\s/.test(raw.trim());
+/* autocorrect: runs only after submit */
+function cnFind(raw){
+  const q=fnorm(raw);if(q.length<3||!CND)return null;const one=!/\s/.test(raw.trim());
+  const ex=CND.A.get(q);if(ex!=null&&!one)return ex;
   const max=q.length<=5?1:q.length<=9?2:3;let best=null;
-  for(const [p,i] of list)for(const k of p.keys){const d=k===q?0:dl(q,k,max);if(d>max)continue;const sc=-d*10000+(one?p.apps:0)+(k===p.keys[0]?5000:0);if(!best||sc>best.sc)best={sc,p,i}}
-  return best;
+  for(const [k,i] of CND.ALL){const d=k===q?0:dl(q,k,max);if(d>max)continue;const w=CND.players[i][4];const sc=one?Math.log(2+w)*10-d*12:-d*1000+Math.log(2+w);if(!best||sc>best.sc)best={sc,i}}
+  return best?best.i:ex;
 }
-let C=null,CP=[],CC=[],cnCode=null,cnUnsub=[],cnTimer=null;
+function cnScore(i){const p=CND.players[i];return{club:p[3].some(x=>x[0]===C.club),nation:p[1].includes(C.nation),pos:p[2]===C.pos}}
+
+let C=null,CP=[],cnCode=null,cnUnsub=[],cnMsg=null,cnLastAdv='',cnFlipKey='';
 const cnRef=c=>db.doc('cnp/'+c);
 const cnPlayers=c=>db.collection('cnp/'+c+'/players');
+const cnMe=()=>db.doc('cnp/'+cnCode+'/players/'+me.id);
 const cnKey=()=>C.gid+'_'+C.round;
-function cnClear(){cnUnsub.forEach(f=>{try{f()}catch(e){}});cnUnsub=[];clearInterval(cnTimer)}
+function cnClear(){cnUnsub.forEach(f=>{try{f()}catch(e){}});cnUnsub=[]}
 $('cnName').value=me.name;
 $('cnCodeIn').oninput=()=>{$('cnCodeIn').value=$('cnCodeIn').value.toUpperCase().replace(/[^A-Z]/g,'')};
 $('cnCodeIn').onkeydown=e=>{if(e.key==='Enter')$('cnJoin').click()};
@@ -1280,7 +1507,7 @@ $('cnCreate').onclick=async()=>{
   try{
     let c=null;for(let i=0;i<8&&!c;i++){const t=Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');if(!(await cnRef(t).get()).exists)c=t}
     if(!c)throw 0;
-    await cnRef(c).set({code:c,host:me.id,status:'waiting',gid:rid(6),round:1,rounds:5,secs:60,phase:'club',order:[],names:{},created:Date.now()});
+    await cnRef(c).set({code:c,host:me.id,status:'waiting',gid:rid(6),round:1,target:15,phase:'pick',order:[],names:{},scores:{},used:[],results:{},winners:[],created:Date.now()});
     await db.doc('cnp/'+c+'/players/'+me.id).set({id:me.id,name:me.name,joined:Date.now()});
     cnEnter(c);
   }catch(e){$('cnErrCreate').textContent='Could not create a lobby. Check your internet connection and try again.'}
@@ -1301,132 +1528,127 @@ $('cnJoin').onclick=async()=>{
   $('cnJoin').disabled=!db;
 };
 function cnEnter(c){
-  cnClear();cnCode=c;C=null;CP=[];CC=[];loadCnp().then(()=>cnRender());loadFootballers();
+  cnClear();cnCode=c;C=null;CP=[];cnMsg=null;loadCnp().then(()=>cnRender());
   cnUnsub.push(cnRef(c).onSnapshot(s=>{if(!s.exists){cnClear();C=null;cnCode=null;show('v-cn-menu');$('cnErrJoin').textContent='That lobby was closed.';return}C=s.data();cnRender()},()=>{$('cnErrLobby').textContent='Lost connection to the lobby.'}));
   cnUnsub.push(cnPlayers(c).onSnapshot(s=>{CP=s.docs.map(d=>d.data()).sort((a,b)=>a.joined-b.joined);cnRender()}));
-  cnUnsub.push(db.collection('cnp/'+c+'/claims').onSnapshot(s=>{CC=s.docs.map(d=>d.data());cnRender()}));
-  cnTimer=setInterval(cnTick,500);
 }
 async function cnLeave(){
   if(cnCode&&db&&C&&C.status==='waiting'){try{
     if(C.host===me.id){for(const d of (await cnPlayers(cnCode).get()).docs)await db.doc('cnp/'+cnCode+'/players/'+d.data().id).delete();await cnRef(cnCode).delete()}
-    else await db.doc('cnp/'+cnCode+'/players/'+me.id).delete();
+    else await cnMe().delete();
   }catch(e){}}
-  cnClear();C=null;CP=[];CC=[];cnCode=null;
+  cnClear();C=null;CP=[];cnCode=null;
 }
 $('cnLeave').onclick=async()=>{await cnLeave();show('v-cn-menu')};
 $('cnExit').onclick=async()=>{await cnLeave();show('v-cn-menu')};
 $('cnCopy').onclick=async()=>{try{await navigator.clipboard.writeText(cnCode);$('cnCopyMsg').textContent='Copied'}catch(e){$('cnCopyMsg').textContent='Select and copy the code above'}};
 $('cnStart').onclick=async()=>{
   if(CP.length<2){$('cnErrLobby').textContent='You need at least 2 players.';return}
-  const ps=CP.slice(0,6),names={};ps.forEach(p=>names[p.id]=p.name);
-  await cnUpdate({status:'playing',gid:rid(6),round:1,rounds:+$('cnRounds').value,secs:+$('cnSecs').value,phase:'club',order:ps.map(p=>p.id),names,club:null,nation:null,pos:null,endsAt:0});
+  const ps=CP.slice(0,6),names={},scores={};ps.forEach(p=>{names[p.id]=p.name;scores[p.id]=0});
+  await cnUpdate({status:'playing',gid:rid(6),round:1,target:+$('cnTarget').value,phase:'pick',order:ps.map(p=>p.id),names,scores,used:[],results:{},winners:[],club:null,nation:null,pos:null});
 };
 
+const KINDS=['club','nation','pos'],KLBL={club:'Club',nation:'Nation',pos:'Position'};
 function cnRoles(){const o=C.order,n=o.length,r=C.round-1;return{club:o[r%n],nation:o[(r+1)%n],pos:o[(r+2)%n]}}
-function cnScores(){const s={};C.order.forEach(id=>s[id]=0);CC.forEach(x=>{if(x.gid===C.gid&&x.by in s)s[x.by]++});return s}
-const cnRoundClaims=()=>CC.filter(x=>x.key===cnKey()).sort((a,b)=>a.at-b.at);
-function cnNations(club){const cnt={};CND.players.forEach(p=>{if(p[3].some(x=>x[0]===club))p[1].forEach(n=>cnt[n]=(cnt[n]||0)+1)});return Object.entries(cnt).map(([n,k])=>[+n,k]).sort((a,b)=>b[1]-a[1])}
-function cnPositions(club,nat){const cnt=[0,0,0,0];CND.players.forEach(p=>{if(p[1].includes(nat)&&p[3].some(x=>x[0]===club))cnt[p[2]]++});return cnt.map((k,i)=>[i,k]).filter(x=>x[1]>0)}
-async function cnChoose(kind,v){
-  if(!C||!CND)return;
-  if(kind==='club')await cnUpdate({club:v,phase:'nation'});
-  else if(kind==='nation')await cnUpdate({nation:v,phase:'position'});
-  else if(kind==='pos')await cnUpdate({pos:v,phase:'play',endsAt:Date.now()+C.secs*1000});
+const cnP=id=>CP.find(p=>p.id===id)||{};
+function cnPick(id,kind){const pk=cnP(id).pk;return pk&&pk.key===cnKey()&&pk[kind]!=null?pk[kind]:null}
+function cnAdvance(){
+  if(!C||C.status!=='playing')return;const k=cnKey(),R=cnRoles();
+  const sig=k+C.phase+CP.map(p=>JSON.stringify(p.pk||'')+(p.ansKey||'')).join();if(sig===cnLastAdv)return;cnLastAdv=sig;
+  if(C.phase==='pick'&&KINDS.every(kd=>cnPick(R[kd],kd)!=null))cnUpdate({phase:'name',club:cnPick(R.club,'club'),nation:cnPick(R.nation,'nation'),pos:cnPick(R.pos,'pos')});
+  else if(C.phase==='name'&&C.order.every(id=>cnP(id).ansKey===k))cnToReveal();
 }
-function cnRandom(){
-  if(C.phase==='club')cnChoose('club',Math.floor(Math.random()*CND.clubs.length));
-  else if(C.phase==='nation'){const l=cnNations(C.club).slice(0,12);cnChoose('nation',l[Math.floor(Math.random()*l.length)][0])}
-  else if(C.phase==='position'){const l=cnPositions(C.club,C.nation);cnChoose('pos',l[Math.floor(Math.random()*l.length)][0])}
+function cnToReveal(){
+  const k=cnKey(),res={},scores={...C.scores},used=[...(C.used||[])];
+  C.order.forEach(id=>{const p=cnP(id);
+    if(p.ansKey===k&&p.ans!=null){const m=cnScore(p.ans),pts=+m.club+ +m.nation+ +m.pos;res[id]={i:p.ans,typed:p.typed,pts,...m};scores[id]=(scores[id]||0)+pts;if(!used.includes(p.ans))used.push(p.ans)}
+    else res[id]={i:null,pts:0};
+  });
+  const top=Math.max(...Object.values(scores));const patch={phase:'reveal',results:res,scores,used};
+  if(top>=C.target){patch.status='over';patch.winners=C.order.filter(id=>scores[id]===top)}
+  cnUpdate(patch);
+}
+async function cnChoose(kind,v){
+  if(!C||C.phase!=='pick')return;const k=cnKey(),cur=cnP(me.id).pk;
+  const pk=cur&&cur.key===k?{...cur}:{key:k};pk[kind]=v;
+  try{await cnMe().update({pk})}catch(e){$('cnErrLobby').textContent='Could not save your pick.'}
 }
 async function cnSubmit(){
-  const inp=$('cnAns');if(!inp||!C||C.phase!=='play')return;const err=$('cnAnsErr');
+  const inp=$('cnAns');if(!inp||!C||C.phase!=='name')return;const err=$('cnAnsErr');
   const typed=inp.value.trim();if(fnorm(typed).length<3){err.textContent='Type a footballer’s name.';return}
-  if(Date.now()>C.endsAt){err.textContent='Time’s up for this round.';return}
-  await loadCnp();
-  const cands=cnCands(C.club,C.nation,C.pos);
-  const hit=cnFind(typed,cands);
-  if(!hit){
-    const any=cnFind(typed,CND.players.map((p,i)=>[p,i]));
-    if(any){const p=any.p,why=[];
-      if(!p[3].some(x=>x[0]===C.club))why.push(`never played for ${CND.clubs[C.club]}`);
-      if(!p[1].includes(C.nation))why.push(`isn’t from ${CND.nations[C.nation]}`);
-      if(p[2]!==C.pos)why.push(`is a ${CND.pos[p[2]].toLowerCase()}`);
-      err.textContent=`${p[0]} ${why.join(' and ')}.`;
-    }else err.textContent=`Couldn’t find “${typed}” among ${CND.clubs[C.club]} players. Check the spelling.`;
-    return;
-  }
-  const id=cnKey()+'_'+hit.i;
-  const taken=CC.find(x=>x.key===cnKey()&&x.p===hit.i);
-  if(taken){err.textContent=`${hit.p[0]} was already named by ${taken.byName}.`;return}
-  try{
-    const s=await db.doc('cnp/'+cnCode+'/claims/'+id).get();
-    if(s.exists){err.textContent=`${hit.p[0]} was already named by ${s.data().byName}.`;return}
-    await db.doc('cnp/'+cnCode+'/claims/'+id).set({key:cnKey(),gid:C.gid,p:hit.i,name:hit.p[0],typed,by:me.id,byName:C.names[me.id]||me.name,at:Date.now()});
-    inp.value='';err.textContent='';
-    const fixed=fnorm(typed)!==fnorm(hit.p[0]);
-    $('cnOk').textContent=fixed?`✓ ${hit.p[0]} (you typed “${typed}”)`:`✓ ${hit.p[0]}`;
-  }catch(e){err.textContent='Could not submit. Check your connection.'}
+  $('cnSubmit').disabled=true;err.textContent='Checking…';await loadCnp();
+  const i=cnFind(typed);$('cnSubmit').disabled=false;
+  if(i==null){err.textContent=`Couldn’t find a footballer called “${typed}”. Check the spelling and try again.`;return}
+  const p=CND.players[i];
+  if((C.used||[]).includes(i)){err.textContent=`${p[0]} has already been used this game. Pick someone else.`;return}
+  cnMsg={typed,i};
+  try{await cnMe().update({ansKey:cnKey(),ans:i,typed})}catch(e){err.textContent='Could not submit. Check your connection.'}
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t||!C)return;
-  if(t.dataset.cnClub!=null)cnChoose('club',+t.dataset.cnClub);
-  else if(t.dataset.cnNat!=null)cnChoose('nation',+t.dataset.cnNat);
-  else if(t.dataset.cnPos!=null)cnChoose('pos',+t.dataset.cnPos);
+  if(t.dataset.cnKind){cnChoose(t.dataset.cnKind,+t.dataset.v)}
   else if(t.id==='cnSubmit')cnSubmit();
-  else if(t.id==='cnRandom')cnRandom();
-  else if(t.id==='cnEndNow')cnUpdate({phase:'reveal',endsAt:Date.now()});
-  else if(t.id==='cnNext')cnUpdate({round:C.round+1,phase:'club',club:null,nation:null,pos:null,endsAt:0});
-  else if(t.id==='cnAgain')cnUpdate({status:'playing',gid:rid(6),round:1,phase:'club',club:null,nation:null,pos:null,endsAt:0});
+  else if(t.id==='cnForce'){if(C.phase==='pick'){const R=cnRoles();const pick={};KINDS.forEach(kd=>{let v=cnPick(R[kd],kd);if(v==null)v=kd==='club'?Math.floor(Math.random()*CND.clubs.length):kd==='pos'?Math.floor(Math.random()*CND.pos.length):CND.players[Math.floor(Math.random()*300)][1][0];pick[kd]=v});cnUpdate({phase:'name',...pick})}else cnToReveal()}
+  else if(t.id==='cnNext'){cnMsg=null;cnUpdate({round:C.round+1,phase:'pick',club:null,nation:null,pos:null,results:{}})}
+  else if(t.id==='cnAgain'){const sc={};C.order.forEach(id=>sc[id]=0);cnMsg=null;cnUpdate({status:'playing',gid:rid(6),round:1,phase:'pick',scores:sc,used:[],results:{},winners:[],club:null,nation:null,pos:null})}
   else if(t.id==='cnToLobby')cnUpdate({status:'waiting'});
 });
 document.addEventListener('keydown',e=>{if(e.target.id==='cnAns'&&e.key==='Enter'){e.preventDefault();cnSubmit()}});
-document.addEventListener('input',e=>{if(e.target.id==='cnAns'){$('cnAnsErr').textContent=''}if(e.target.id==='cnFilter'){const q=fnorm(e.target.value);document.querySelectorAll('#cnChips button').forEach(b=>b.hidden=q&&!fnorm(b.textContent).includes(q))}});
+document.addEventListener('input',e=>{if(e.target.id==='cnAns')$('cnAnsErr').textContent='';const f=e.target.dataset&&e.target.dataset.filter;if(f){const q=fnorm(e.target.value);document.querySelectorAll(`#${f} button`).forEach(b=>b.hidden=!!q&&!fnorm(b.textContent).includes(q))}});
 
-function cnTick(){
-  if(!C||C.status!=='playing'||C.phase!=='play')return;
-  const s=Math.max(0,Math.ceil((C.endsAt-Date.now())/1000));
-  const el=$('cnClock');if(el){el.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;el.classList.toggle('low',s<=10)}
-  if(s<=0&&!C._ending){C._ending=true;cnUpdate({phase:'reveal'})}
-}
+function cnVal(kind,v){return kind==='club'?CND.clubs[v]:kind==='nation'?CND.nations[v]:CND.pos[v]}
 function cnRender(){
   if(!C)return;
   if(C.status==='waiting')return cnRenderLobby();
   show('v-cn-game');
   if(!CND){$('cnMain').innerHTML='<p class="muted">Loading player data…</p>';return}
-  const host=C.host===me.id,R=cnRoles(),last=C.round>=C.rounds;
-  $('cnRoundTxt').textContent=C.status==='over'||(C.phase==='reveal'&&last)?'Final scores':`Round ${C.round} of ${C.rounds}`;
-  const sc=cnScores();
-  const rows=C.order.map((id,i)=>({id,i,n:C.names[id],s:sc[id]})).sort((a,b)=>b.s-a.s);const top=Math.max(1,...rows.map(r=>r.s));
-  $('cnScores').innerHTML=rows.map(r=>`<div class="r">${av(r.n,r.i)}<div><div class="nm"><span>${esc(r.n)}${r.id===me.id?' (you)':''}</span></div><div class="bar"><i style="width:${r.s/top*100}%"></i></div></div><b>${r.s}</b></div>`).join('');
-  const slot=(lbl,val,who,now)=>`<div class="cn-slot ${val!=null?'set':''} ${now?'now':''}"><small>${lbl}</small><b>${val!=null?esc(val):'?'}</b><span>${val!=null?'':now?esc(C.names[who])+' is choosing…':'Picked by '+esc(C.names[who])}</span></div>`;
-  $('cnCombo').innerHTML=slot('Club',C.club!=null?CND.clubs[C.club]:null,R.club,C.phase==='club')+slot('Nation',C.nation!=null?CND.nations[C.nation]:null,R.nation,C.phase==='nation')+slot('Position',C.pos!=null?CND.pos[C.pos]:null,R.pos,C.phase==='position');
-  let h='';const mineTurn=(C.phase==='club'&&R.club===me.id)||(C.phase==='nation'&&R.nation===me.id)||(C.phase==='position'&&R.pos===me.id);
-  if(['club','nation','position'].includes(C.phase)){
-    if(mineTurn){
-      if(C.phase==='club')h=`<h2>Pick a club</h2><input id="cnFilter" placeholder="Filter clubs" autocomplete="off"><div class="chips" id="cnChips">${CND.clubs.map((c,i)=>`<button data-cn-club="${i}">${esc(c)}</button>`).join('')}</div>`;
-      else if(C.phase==='nation')h=`<h2>Pick a nation</h2><p class="muted" style="margin:0">Numbers show how many ${esc(CND.clubs[C.club])} players hold that citizenship. Fewer means harder.</p><input id="cnFilter" placeholder="Filter nations" autocomplete="off"><div class="chips" id="cnChips">${cnNations(C.club).map(([n,k])=>`<button data-cn-nat="${n}">${esc(CND.nations[n])}<small>${k}</small></button>`).join('')}</div>`;
-      else h=`<h2>Pick a position</h2><div class="chips">${cnPositions(C.club,C.nation).map(([p,k])=>`<button data-cn-pos="${p}">${CND.pos[p]}<small>${k}</small></button>`).join('')}</div>`;
-    }else{
-      const who=C.phase==='club'?R.club:C.phase==='nation'?R.nation:R.pos;
-      h=`<h2>Waiting for ${esc(C.names[who])}</h2><p class="muted" style="margin:0">They are picking the ${C.phase}. Get ready to name players.</p>`;
-    }
-    if(host&&!mineTurn)h+='<div><button class="alt" id="cnRandom">Pick randomly for them</button></div>';
-  }else if(C.phase==='play'){
-    const cl=cnRoundClaims();
-    h=`<div class="inline" style="justify-content:space-between"><h2>Name them!</h2><span class="cn-timer" id="cnClock"></span></div><p class="muted" style="margin:0">${esc(CND.pos[C.pos])}s from ${esc(CND.nations[C.nation])} who played for ${esc(CND.clubs[C.club])}. Submit one name at a time.</p><input id="cnAns" autocomplete="off" spellcheck="false" placeholder="Footballer's name" style="font-size:20px"><div class="inline"><button id="cnSubmit">Submit</button><span class="muted" id="cnOk" style="font-weight:700"></span></div><p class="err" id="cnAnsErr"></p><h3>Named this round (${cl.length})</h3><ul class="claims">${cl.map(x=>`<li>${av(x.byName,C.order.indexOf(x.by))}${esc(x.name)}</li>`).join('')||'<li class="muted" style="background:none">Nobody yet</li>'}</ul>${host?'<div><button class="alt" id="cnEndNow">End round now</button></div>':''}`;
+  cnAdvance();
+  const host=C.host===me.id,R=cnRoles(),k=cnKey(),mine=cnP(me.id);
+  $('cnRoundTxt').textContent=C.status==='over'?'Final scores':`Round ${C.round}`;
+  $('cnTargetTxt').textContent=`First to ${C.target} points wins.`;
+  const rows=C.order.map((id,i)=>({id,i,n:C.names[id],s:C.scores[id]||0})).sort((a,b)=>b.s-a.s);
+  $('cnScores').innerHTML=rows.map(r=>{const st=C.status!=='playing'?'':C.phase==='pick'?(KINDS.filter(kd=>R[kd]===r.id).map(kd=>cnPick(r.id,kd)!=null?'picked':'picking…')[0]||''):C.phase==='name'?(cnP(r.id).ansKey===k?'answered':'thinking…'):'';
+    return`<div class="r">${av(r.n,r.i)}<div><div class="nm"><span>${esc(r.n)}${r.id===me.id?' (you)':''}</span><span class="muted" style="font-size:13px">${st}</span></div><div class="bar"><i style="width:${Math.min(100,r.s/C.target*100)}%"></i></div></div><b>${r.s}</b></div>`}).join('');
+  // slots: hidden until reveal; you can see only your own pick
+  const revealed=C.phase!=='pick';
+  const flip=revealed&&cnFlipKey!==k+C.phase&&C.phase==='name';cnFlipKey=k+C.phase;
+  $('cnCombo').innerHTML=KINDS.map(kd=>{const own=R[kd]===me.id,v=revealed?C[kd]:own?cnPick(me.id,kd):null,set=revealed&&v!=null;
+    return`<div class="cn-slot ${set&&!flip?'set':''} ${own&&!revealed?'mine':''}"><div class="cn-card"><div class="cn-face cn-front"><small>${KLBL[kd]}</small><div class="q">${!revealed&&own&&v!=null?esc(cnVal(kd,v)):'?'}</div><span>${own&&!revealed?(v!=null?'Only you can see this':'You’re picking this'):(revealed?'':cnPick(R[kd],kd)!=null?esc(C.names[R[kd]])+' has picked':esc(C.names[R[kd]])+' is picking…')}</span></div><div class="cn-face cn-back"><small>${KLBL[kd]} · ${esc(C.names[R[kd]])}</small><b>${v!=null&&revealed?esc(cnVal(kd,v)):''}</b><span>${kd==='pos'&&revealed&&v!=null?esc(CND.posName[v]):''}</span></div></div></div>`}).join('');
+  if(flip)requestAnimationFrame(()=>requestAnimationFrame(()=>$('cnCombo').querySelectorAll('.cn-slot').forEach((el,j)=>setTimeout(()=>el.classList.add('set'),j*180))));
+  let h='';
+  if(C.status==='over'){
+    const w=C.winners||[];
+    h=`<div class="win"><h2>${w.length>1?'It’s a tie!':esc(C.names[w[0]])+' wins!'}</h2><p style="margin:6px 0 0">${w.map(id=>esc(C.names[id])).join(' and ')} reached ${C.scores[w[0]]} points.</p></div>`+cnResults()+(host?'<div class="inline"><button id="cnAgain">Play again</button><button class="alt" id="cnToLobby">Back to lobby</button></div>':'<p class="muted">Waiting for the host…</p>');
+  }else if(C.phase==='pick'){
+    const myKinds=KINDS.filter(kd=>R[kd]===me.id);
+    if(myKinds.length){
+      h=`<h2>Make your secret pick${myKinds.length>1?'s':''}</h2><p class="muted" style="margin:0">Nobody sees ${myKinds.length>1?'them':'it'} until all three picks are in. You can change your mind until then.</p>`+myKinds.map(kd=>{const cur=cnPick(me.id,kd);
+        const items=kd==='club'?CND.clubs.map((c,i)=>[c,i]):kd==='nation'?CND.natSorted:CND.pos.map((p,i)=>[p,i]);
+        return`<div class="pickbox"><h3>${KLBL[kd]}${cur!=null?`<em>✓ ${esc(cnVal(kd,cur))}</em>`:''}</h3>${kd!=='pos'?`<input data-filter="cnL-${kd}" placeholder="Search ${kd==='club'?'clubs':'nations'}" autocomplete="off">`:''}<div class="chips" id="cnL-${kd}">${items.map(([n,i])=>`<button data-cn-kind="${kd}" data-v="${i}" aria-pressed="${cur===i}"${kd==='pos'?` title="${esc(CND.posName[i])}"`:''}>${esc(n)}</button>`).join('')}</div></div>`}).join('');
+    }else h=`<h2>Picks are being made</h2><p class="muted" style="margin:0">${KINDS.map(kd=>esc(C.names[R[kd]])).filter((v,i,a)=>a.indexOf(v)===i).join(', ')} ${'are'} choosing in secret. All three picks are revealed together.</p>`;
+    if(host&&C.order.length)h+='<div><button class="alt" id="cnForce">Reveal now (random for missing picks)</button></div>';
+  }else if(C.phase==='name'){
+    if(mine.ansKey===k&&mine.ans!=null){
+      const p=CND.players[mine.ans],m=cnScore(mine.ans),pts=+m.club+ +m.nation+ +m.pos,fixed=cnMsg&&cnMsg.i===mine.ans&&fnorm(cnMsg.typed)!==fnorm(p[0]);
+      h=`<h2>Answer in</h2><div class="ok-box">${fixed?`You wrote “${esc(cnMsg.typed)}”. Corrected to <b>${esc(p[0])}</b>.`:`<b>${esc(p[0])}</b>`} Worth ${pts} point${pts===1?'':'s'}.</div>${cnTicks(m)}<p class="muted" style="margin:0">Waiting for ${C.order.filter(id=>cnP(id).ansKey!==k).map(id=>esc(C.names[id])).join(', ')}…</p>`;
+    }else h=`<h2>Name a footballer</h2><p class="muted" style="margin:0">1 point each for matching the club, the nation and the position. All three is 3 points.</p><input id="cnAns" autocomplete="off" spellcheck="false" placeholder="e.g. Bukayo Saka" style="font-size:20px"><div><button id="cnSubmit">Submit</button></div><p class="err" id="cnAnsErr"></p>`;
+    if(host&&C.order.some(id=>cnP(id).ansKey!==k))h+='<div><button class="alt" id="cnForce">Reveal now (missing answers score 0)</button></div>';
   }else if(C.phase==='reveal'){
-    const cl=cnRoundClaims(),got=new Set(cl.map(x=>x.p));
-    const miss=cnCands(C.club,C.nation,C.pos).filter(([p,i])=>!got.has(i)).sort((a,b)=>(b[0][3].find(x=>x[0]===C.club)||[0,0])[1]-(a[0][3].find(x=>x[0]===C.club)||[0,0])[1]);
-    h=`<h2>Round ${C.round} results</h2><ul class="claims">${cl.map(x=>`<li>${av(x.byName,C.order.indexOf(x.by))}${esc(x.name)}</li>`).join('')||'<li class="muted" style="background:none">Nobody named anyone</li>'}</ul>${miss.length?`<p class="missed"><b>You missed ${miss.length}:</b> ${miss.slice(0,12).map(([p])=>esc(p[0])).join(', ')}${miss.length>12?'…':''}</p>`:'<p class="missed"><b>You named every one!</b></p>'}`;
-    if(last){const w=rows.filter(r=>r.s===rows[0].s);h=`<div class="win"><h2>${w.length>1?'It’s a tie!':esc(w[0].n)+' wins!'}</h2><p style="margin:6px 0 0">${w.map(r=>esc(r.n)).join(' and ')} finished on ${rows[0].s} point${rows[0].s===1?'':'s'}.</p></div>`+h+(host?'<div class="inline"><button id="cnAgain">Play again</button><button class="alt" id="cnToLobby">Back to lobby</button></div>':'<p class="muted">Waiting for the host…</p>')}
-    else h+=host?'<div><button id="cnNext">Next round</button></div>':'<p class="muted">Waiting for the host to start the next round…</p>';
+    h=`<h2>Round ${C.round} results</h2>`+cnResults()+(host?'<div><button id="cnNext">Next round</button></div>':'<p class="muted">Waiting for the host to start the next round…</p>');
   }
-  const hadFocus=document.activeElement&&['cnAns','cnFilter'].includes(document.activeElement.id);const keepA=$('cnAns')?$('cnAns').value:null,keepE=$('cnAnsErr')?$('cnAnsErr').textContent:'',keepO=$('cnOk')?$('cnOk').textContent:'',keepF=$('cnFilter')?$('cnFilter').value:null;
+  const hadFocus=document.activeElement&&document.activeElement.id==='cnAns',keep=$('cnAns')?$('cnAns').value:null,keepE=$('cnAnsErr')?$('cnAnsErr').textContent:'';
+  const filt={};document.querySelectorAll('#cnMain [data-filter]').forEach(f=>filt[f.dataset.filter]=f.value);const fFocus=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.filter;
+  const sc=$('cnMain').querySelectorAll('.chips');const scr=[...sc].map(x=>x.scrollTop);
   if($('cnMain').dataset.sig!==h){$('cnMain').innerHTML=h;$('cnMain').dataset.sig=h;
-    if($('cnAns')){if(keepA!=null)$('cnAns').value=keepA;$('cnAnsErr').textContent=keepE;$('cnOk').textContent=keepO;if(hadFocus||keepA==null)$('cnAns').focus()}
-    if($('cnFilter')&&keepF!=null){$('cnFilter').value=keepF;$('cnFilter').dispatchEvent(new Event('input',{bubbles:true}));if(hadFocus)$('cnFilter').focus()}}
-  cnTick();
+    if($('cnAns')){if(keep!=null){$('cnAns').value=keep;$('cnAnsErr').textContent=keepE}if(hadFocus||keep==null)setTimeout(()=>$('cnAns')&&$('cnAns').focus(),30)}
+    document.querySelectorAll('#cnMain [data-filter]').forEach(f=>{if(filt[f.dataset.filter]){f.value=filt[f.dataset.filter];f.dispatchEvent(new Event('input',{bubbles:true}))}if(fFocus===f.dataset.filter)f.focus()});
+    $('cnMain').querySelectorAll('.chips').forEach((x,j)=>{if(scr[j])x.scrollTop=scr[j]});}
+}
+function cnTicks(m){return`<div class="ticks"><span class="${m.club?'y':''}">${m.club?'✓':'✗'} ${esc(CND.clubs[C.club])}</span><span class="${m.nation?'y':''}">${m.nation?'✓':'✗'} ${esc(CND.nations[C.nation])}</span><span class="${m.pos?'y':''}">${m.pos?'✓':'✗'} ${esc(CND.pos[C.pos])}</span></div>`}
+function cnResults(){
+  const R=C.results||{};if(!Object.keys(R).length)return'';
+  return`<ul class="res">${C.order.map(id=>{const r=R[id]||{};if(r.i==null)return`<li><span class="pts">+0</span><div class="who">${esc(C.names[id])}</div><div class="typed">No answer</div></li>`;const p=CND.players[r.i];
+    return`<li><span class="pts">+${r.pts}</span><div class="who">${esc(C.names[id])}</div><div class="ans">${esc(p[0])}</div>${cnTicks(r)}${fnorm(r.typed||'')!==fnorm(p[0])?`<div class="typed">Typed “${esc(r.typed)}”</div>`:''}</li>`}).join('')}</ul>`;
 }
 function cnRenderLobby(){
   show('v-cn-lobby');const host=C.host===me.id;
@@ -1438,7 +1660,230 @@ function cnRenderLobby(){
   $('cnErrLobby').textContent=host?'':'Waiting for the host to start…';
 }
 
-$('fbCreate').disabled=$('fbJoin').disabled=true;$('cnCreate').disabled=$('cnJoin').disabled=true;
+
+/* Last Man Standing question bank: easy, fun, every question has ready-made options */
+const LM_BANK=[
+ ['Pick a number between 1 and 10','1|2|3|4|5|6|7|8|9|10'],
+ ['Pick a Premier League club','Arsenal|Aston Villa|Brighton|Chelsea|Crystal Palace|Everton|Fulham|Liverpool|Man City|Man United|Newcastle|Nottingham Forest|Tottenham|West Ham|Wolves|Brentford|Bournemouth|Leeds|Sunderland|Burnley'],
+ ['Pick a clothing brand','Nike|Adidas|Puma|Zara|H&M|Gucci|Levi’s|Uniqlo|The North Face|Ralph Lauren|New Balance|Under Armour|Primark|Supreme|Calvin Klein|Tommy Hilfiger'],
+ ['Pick a pizza topping','Pepperoni|Mushroom|Pineapple|Ham|Olives|Onion|Peppers|Sweetcorn|Chicken|Jalapeños|Extra cheese|Sausage|Spinach|Anchovies'],
+ ['Pick a fast-food order','Big Mac|Chicken nuggets|Fries|Whopper|Zinger burger|Milkshake|Wrap|Hot dog|Pizza slice|Burrito|Doner kebab|Fish and chips'],
+ ['Pick a colour','Red|Blue|Green|Yellow|Purple|Orange|Pink|Black|White|Grey|Brown|Gold|Silver|Turquoise'],
+ ['Pick an animal to have as a pet','Dog|Cat|Rabbit|Hamster|Goldfish|Parrot|Tortoise|Snake|Horse|Guinea pig|Lizard|Ferret|Hedgehog|Pig'],
+ ['Pick a holiday destination','Spain|Italy|Greece|Portugal|France|Dubai|USA|Japan|Thailand|Mexico|Australia|Iceland|Turkey|Croatia|Maldives|Egypt'],
+ ['Pick a car brand','BMW|Audi|Mercedes|Ford|Toyota|Tesla|Ferrari|Lamborghini|Porsche|Volkswagen|Kia|Range Rover|Honda|Nissan|Fiat|Mini'],
+ ['Pick a dessert','Cheesecake|Brownie|Ice cream|Apple pie|Tiramisu|Pancakes|Cookies|Doughnut|Trifle|Sticky toffee pudding|Crème brûlée|Waffles|Churros|Banoffee pie'],
+ ['Pick a fruit','Apple|Banana|Orange|Strawberry|Grapes|Mango|Pineapple|Watermelon|Kiwi|Cherry|Peach|Pear|Blueberry|Lemon|Coconut'],
+ ['Pick a month','January|February|March|April|May|June|July|August|September|October|November|December'],
+ ['Pick a day of the week','Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday'],
+ ['Pick a sport','Football|Basketball|Tennis|Rugby|Cricket|Golf|Boxing|Swimming|F1|Darts|Snooker|Hockey|Baseball|Cycling|Athletics|Volleyball'],
+ ['Pick a social media app','Instagram|TikTok|Snapchat|YouTube|X|Facebook|WhatsApp|Reddit|Pinterest|Twitch|Discord|Threads|BeReal|LinkedIn'],
+ ['Pick a chocolate bar','Twix|Mars|Snickers|KitKat|Dairy Milk|Galaxy|Bounty|Crunchie|Wispa|Twirl|Aero|Toblerone|Milky Way|Yorkie'],
+ ['Pick a crisp flavour','Ready salted|Salt and vinegar|Cheese and onion|Prawn cocktail|BBQ|Sour cream and chive|Smoky bacon|Chilli|Roast chicken|Pickled onion'],
+ ['Pick a school subject','Maths|English|Science|History|Geography|PE|Art|Music|French|Spanish|Drama|Computing|Business|Religious studies'],
+ ['Pick a superpower','Flying|Invisibility|Super strength|Teleporting|Mind reading|Time travel|Super speed|Healing|Shape-shifting|Talking to animals|X-ray vision|Breathing underwater'],
+ ['Pick a breakfast','Full English|Cereal|Toast|Pancakes|Porridge|Croissant|Bacon sandwich|Eggs on toast|Smoothie|Yoghurt|Waffles|Nothing, just coffee'],
+ ['Pick a music genre','Pop|Rap|Rock|R&B|Drill|House|Jazz|Country|Afrobeats|Indie|Reggae|Classical|Metal|K-pop'],
+ ['Pick a board game','Monopoly|Scrabble|Chess|Cluedo|Uno|Jenga|Connect 4|Guess Who|Snakes and Ladders|Trivial Pursuit|Battleship|Twister|Checkers|Pictionary'],
+ ['Pick a games console','PlayStation 5|Xbox Series X|Nintendo Switch|Gaming PC|PlayStation 2|Game Boy|Wii|Steam Deck|Nintendo 64|Xbox 360|Sega Mega Drive|PSP'],
+ ['Pick an ice cream flavour','Vanilla|Chocolate|Strawberry|Mint choc chip|Cookie dough|Salted caramel|Pistachio|Rum and raisin|Mango|Bubblegum|Coffee|Raspberry ripple'],
+ ['Pick a sandwich filling','Ham and cheese|BLT|Tuna mayo|Chicken|Egg mayo|Cheese and pickle|Prawn|Peanut butter|Jam|Meatball|Falafel|Club sandwich'],
+ ['Pick a footballer','Messi|Ronaldo|Haaland|Mbappé|Salah|Kane|Saka|Bellingham|Neymar|De Bruyne|Yamal|Vinícius|Rooney|Beckham|Henry|Zidane'],
+ ['Pick a country to visit','Brazil|Japan|Canada|Australia|Italy|Egypt|India|Norway|Mexico|South Africa|New Zealand|Peru|Morocco|Vietnam|Ireland|Kenya'],
+ ['Pick a capital city','London|Paris|Madrid|Rome|Berlin|Dublin|Tokyo|Cairo|Lisbon|Athens|Oslo|Ottawa|Canberra|Nairobi|Lima|Seoul'],
+ ['Pick a star sign','Aries|Taurus|Gemini|Cancer|Leo|Virgo|Libra|Scorpio|Sagittarius|Capricorn|Aquarius|Pisces'],
+ ['Pick a vegetable','Carrot|Broccoli|Potato|Peas|Sweetcorn|Cabbage|Sprouts|Cauliflower|Spinach|Onion|Pepper|Courgette|Lettuce|Cucumber'],
+ ['Pick a dinosaur','T. rex|Triceratops|Velociraptor|Stegosaurus|Brachiosaurus|Spinosaurus|Pterodactyl|Ankylosaurus|Diplodocus|Iguanodon|Allosaurus|Parasaurolophus'],
+ ['Pick a musical instrument','Guitar|Piano|Drums|Violin|Trumpet|Saxophone|Flute|Bass|Harp|Ukulele|Cello|Recorder|Harmonica|Triangle'],
+ ['Pick a film genre','Action|Comedy|Horror|Romance|Sci-fi|Thriller|Animation|Fantasy|Documentary|Musical|Western|Crime|War|Mystery'],
+ ['Pick a takeaway','Indian|Chinese|Pizza|Burgers|Fish and chips|Thai|Kebab|Sushi|Mexican|Fried chicken|Greek|Caribbean|Turkish|Korean'],
+ ['Pick a shape','Circle|Square|Triangle|Star|Heart|Hexagon|Diamond|Oval|Pentagon|Rectangle|Octagon|Arrow'],
+ ['Pick a planet','Mercury|Venus|Earth|Mars|Jupiter|Saturn|Uranus|Neptune'],
+ ['Pick a hot drink','Tea|Coffee|Hot chocolate|Latte|Cappuccino|Green tea|Chai|Mocha|Espresso|Herbal tea|Flat white|Matcha'],
+ ['Pick a fizzy drink','Coke|Pepsi|Fanta|Sprite|Dr Pepper|Irn-Bru|7Up|Lucozade|Tango|Red Bull|Monster|Lilt'],
+ ['Pick a sweet','Haribo|Skittles|Starburst|Maltesers|M&Ms|Jelly Babies|Fruit Pastilles|Wine Gums|Smarties|Rolos|Percy Pigs|Drumsticks'],
+ ['Pick a cereal','Cornflakes|Coco Pops|Frosties|Cheerios|Weetabix|Rice Krispies|Shreddies|Crunchy Nut|Special K|Lucky Charms|Shredded Wheat|Bran Flakes'],
+ ['Pick a job','Doctor|Teacher|Footballer|Chef|Pilot|Firefighter|Vet|Astronaut|YouTuber|Police officer|Builder|Artist|Lawyer|DJ'],
+ ['Pick a superhero','Spider-Man|Batman|Superman|Iron Man|Wonder Woman|Hulk|Thor|Black Panther|Captain America|Flash|Wolverine|Deadpool'],
+ ['Pick a weather','Sunny|Rainy|Snowy|Windy|Cloudy|Stormy|Foggy|Hailstorm|Heatwave|Drizzle|Thunder|Rainbow'],
+ ['Pick a body of water','Ocean|Sea|Lake|River|Pond|Waterfall|Swimming pool|Bath|Puddle|Hot tub|Canal|Stream'],
+ ['Pick a dance move','The floss|Moonwalk|Macarena|Robot|Worm|Twist|Running man|Griddy|Cha-cha slide|Dab|Splits|Conga'],
+ ['Pick a famous landmark','Eiffel Tower|Big Ben|Statue of Liberty|Colosseum|Great Wall|Pyramids|Taj Mahal|Sydney Opera House|Stonehenge|Machu Picchu|Christ the Redeemer|Leaning Tower of Pisa'],
+ ['Pick a room in a house','Kitchen|Bedroom|Bathroom|Living room|Garden|Garage|Attic|Basement|Dining room|Hallway|Office|Shed'],
+ ['Pick something to take to a desert island','Phone|Knife|Lighter|Book|Football|Tent|Fishing rod|Hammock|Sun cream|Guitar|Speaker|Snacks'],
+ ['Pick a card from the deck','Ace|2|3|4|5|6|7|8|9|10|Jack|Queen|King|Joker'],
+ ['Pick a bird','Eagle|Owl|Penguin|Parrot|Flamingo|Pigeon|Robin|Peacock|Swan|Seagull|Ostrich|Toucan'],
+ ['Pick an ocean animal','Shark|Dolphin|Octopus|Whale|Jellyfish|Turtle|Crab|Seahorse|Starfish|Squid|Stingray|Clownfish'],
+ ['Pick a TV show genre','Reality TV|Sitcom|Crime drama|Cartoon|Game show|Soap opera|Cooking show|Nature documentary|Talent show|Anime|Sports|Quiz show'],
+ ['Pick a letter','A|E|I|O|U|S|T|R|M|Z|Q|X'],
+ ['Pick a number between 1 and 20','1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20'],
+ ['Pick a dice roll','1|2|3|4|5|6'],
+ ['Pick a playing card suit','Hearts|Diamonds|Clubs|Spades'],
+ ['Pick a season','Spring|Summer|Autumn|Winter'],
+ ['Pick a compass direction','North|South|East|West'],
+ ['Pick a medal','Gold|Silver|Bronze'],
+ ['Rock, paper or scissors?','Rock|Paper|Scissors'],
+ ['Pick a meal','Breakfast|Lunch|Dinner'],
+ ['Pick a traffic light','Red|Amber|Green'],
+ ['Pick a door','Door 1|Door 2|Door 3'],
+];
+const LM_FINAL=[
+ ['Heads or tails?','Heads|Tails'],['Cats or dogs?','Cats|Dogs'],['Tea or coffee?','Tea|Coffee'],['Summer or winter?','Summer|Winter'],
+ ['Left or right?','Left|Right'],['Red pill or blue pill?','Red pill|Blue pill'],['Beach or mountains?','Beach|Mountains'],['Messi or Ronaldo?','Messi|Ronaldo'],
+ ['Pizza or burger?','Pizza|Burger'],['Early bird or night owl?','Early bird|Night owl'],['Sweet or savoury?','Sweet|Savoury'],['Up or down?','Up|Down'],
+ ['Odd or even?','Odd|Even'],['Black or white?','Black|White'],['Yes or no?','Yes|No'],['Stairs or lift?','Stairs|Lift'],
+];
+const LM_SIZES=[10,8,6,5,4,3,2];
+
+/* ================= Last Man Standing ================= */
+const LM_PICK_SECS=25;
+const lmHash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+let M=null,MP=[],lmCode=null,lmUnsub=[],lmTimer=null,lmLastAdv='';
+const lmRef=c=>db.doc('lm/'+c);
+const lmPlayers=c=>db.collection('lm/'+c+'/players');
+const lmMe=()=>db.doc('lm/'+lmCode+'/players/'+me.id);
+const lmKey=()=>M.gid+'_'+M.round;
+function lmClear(){lmUnsub.forEach(f=>{try{f()}catch(e){}});lmUnsub=[];clearInterval(lmTimer)}
+$('lmName').value=me.name;
+$('lmOdds').innerHTML=LM_SIZES.map((n,i)=>`<div class="r"><span class="av" style="background:${i===6?'#c81e3a':'#3a2230'}">${i+1}</span><div><div class="nm"><span>Round ${i+1}: ${n} options</span><span class="muted" style="font-size:13px">${Math.round((1-1/n)*100)}% safe</span></div><div class="bar"><i style="width:${(1-1/n)*100}%;background:linear-gradient(90deg,#ff6a6f,#c81e3a)"></i></div></div><b>${n}</b></div>`).join('');
+$('lmCodeIn').oninput=()=>{$('lmCodeIn').value=$('lmCodeIn').value.toUpperCase().replace(/[^A-Z]/g,'')};
+$('lmCodeIn').onkeydown=e=>{if(e.key==='Enter')$('lmJoin').click()};
+function lmNeedName(el){const n=$('lmName').value.trim();if(!n){$(el).textContent='Type your name first.';$('lmName').focus();return null}me.name=n;store.set('gh_name',n);return n}
+async function lmUpdate(p){try{await lmRef(lmCode).update(p)}catch(e){$('lmErrLobby').textContent='Could not save. Check your internet connection.'}}
+
+$('lmCreate').onclick=async()=>{
+  $('lmErrCreate').textContent='';if(!lmNeedName('lmErrCreate'))return;$('lmCreate').disabled=true;
+  try{
+    let c=null;for(let i=0;i<8&&!c;i++){const t=Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');if(!(await lmRef(t).get()).exists)c=t}
+    if(!c)throw 0;
+    await lmRef(c).set({code:c,host:me.id,status:'waiting',gid:rid(6),round:0,phase:'pick',order:[],names:{},alive:[],hist:[],usedQ:[],winners:[],created:Date.now()});
+    await db.doc('lm/'+c+'/players/'+me.id).set({id:me.id,name:me.name,joined:Date.now()});
+    lmEnter(c);
+  }catch(e){$('lmErrCreate').textContent='Could not create a lobby. Check your internet connection and try again.'}
+  $('lmCreate').disabled=!db;
+};
+$('lmJoin').onclick=async()=>{
+  $('lmErrJoin').textContent='';const c=$('lmCodeIn').value.trim();
+  if(c.length!==5){$('lmErrJoin').textContent='Codes are 5 letters.';return}
+  if(!lmNeedName('lmErrJoin'))return;$('lmJoin').disabled=true;
+  try{
+    const s=await lmRef(c).get();
+    if(!s.exists)$('lmErrJoin').textContent='No lobby with that code. Check the letters, and make sure the host still has the page open.';
+    else{const d=s.data();const ids=(await lmPlayers(c).get()).docs.map(x=>x.data().id);
+      if(d.status!=='waiting'&&!(d.order||[]).includes(me.id))$('lmErrJoin').textContent='That game has already started.';
+      else if(ids.length>=10&&!ids.includes(me.id))$('lmErrJoin').textContent='That lobby is full (10 players).';
+      else{if(!ids.includes(me.id))await db.doc('lm/'+c+'/players/'+me.id).set({id:me.id,name:me.name,joined:Date.now()});lmEnter(c)}}
+  }catch(e){$('lmErrJoin').textContent='Could not join. Check your internet connection and try again.'}
+  $('lmJoin').disabled=!db;
+};
+function lmEnter(c){
+  lmClear();lmCode=c;M=null;MP=[];
+  lmUnsub.push(lmRef(c).onSnapshot(s=>{if(!s.exists){lmClear();M=null;lmCode=null;show('v-lm-menu');$('lmErrJoin').textContent='That lobby was closed.';return}M=s.data();lmRender()},()=>{$('lmErrLobby').textContent='Lost connection to the lobby.'}));
+  lmUnsub.push(lmPlayers(c).onSnapshot(s=>{MP=s.docs.map(d=>d.data()).sort((a,b)=>a.joined-b.joined);lmRender()}));
+  lmTimer=setInterval(lmTick,500);
+}
+async function lmLeave(){
+  if(lmCode&&db&&M&&M.status==='waiting'){try{
+    if(M.host===me.id){for(const d of (await lmPlayers(lmCode).get()).docs)await db.doc('lm/'+lmCode+'/players/'+d.data().id).delete();await lmRef(lmCode).delete()}
+    else await lmMe().delete();
+  }catch(e){}}
+  lmClear();M=null;MP=[];lmCode=null;
+}
+$('lmLeave').onclick=async()=>{await lmLeave();show('v-lm-menu')};
+$('lmExit').onclick=async()=>{await lmLeave();show('v-lm-menu')};
+$('lmCopy').onclick=async()=>{try{await navigator.clipboard.writeText(lmCode);$('lmCopyMsg').textContent='Copied'}catch(e){$('lmCopyMsg').textContent='Select and copy the code above'}};
+
+/* a new round: random question never used this game, options cut down to this round's size */
+function lmMakeRound(round,alive,usedQ){
+  const size=LM_SIZES[round-1];const pool=(round===7?LM_FINAL:LM_BANK).map((q,i)=>[q,(round===7?'f':'b')+i]).filter(([q,id])=>!usedQ.includes(id)&&q[1].split('|').length>=size);
+  const [q,id]=pool[Math.floor(Math.random()*pool.length)];
+  const all=q[1].split('|');const idx=all.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,size).sort((a,b)=>a-b);
+  return{round,phase:'pick',q:q[0],opts:idx.map(i=>all[i]),qid:id,usedQ:[...usedQ,id],killer:alive[Math.floor(Math.random()*alive.length)],deadline:Date.now()+LM_PICK_SECS*1000,res:null};
+}
+$('lmStart').onclick=async()=>{
+  if(MP.length<2){$('lmErrLobby').textContent='You need at least 2 players.';return}
+  const ps=MP.slice(0,10),names={};ps.forEach(p=>names[p.id]=p.name);const order=ps.map(p=>p.id);
+  await lmUpdate({status:'playing',gid:rid(6),order,names,alive:order,hist:[],winners:[],...lmMakeRound(1,order,[])});
+};
+const lmP=id=>MP.find(p=>p.id===id)||{};
+const lmPickOf=id=>{const p=lmP(id);return p.pickKey===lmKey()?p.pick:null};
+const lmAutoPick=id=>lmHash(lmKey()+id)%M.opts.length;
+function lmReveal(){
+  const picks={};M.alive.forEach(id=>{const v=lmPickOf(id);picks[id]=v==null?lmAutoPick(id):v});
+  const auto=M.alive.filter(id=>lmPickOf(id)==null);
+  const kp=picks[M.killer];const died=M.alive.filter(id=>id!==M.killer&&picks[id]===kp);
+  const alive=M.alive.filter(id=>!died.includes(id));
+  const res={picks,auto,kp,died};const hist=[...(M.hist||[]),{r:M.round,q:M.q,a:M.opts[kp],killer:M.killer,died}];
+  const patch={phase:'reveal',res,alive,hist};
+  if(alive.length<=1||M.round>=7){patch.status='over';patch.winners=alive}
+  lmUpdate(patch);
+}
+function lmAdvance(){
+  if(!M||M.status!=='playing'||M.phase!=='pick')return;
+  const all=M.alive.every(id=>lmPickOf(id)!=null),late=Date.now()>M.deadline+800;
+  const sig=lmKey()+(all?'a':'')+(late?'l':'');if(!(all||late)||sig===lmLastAdv)return;lmLastAdv=sig;lmReveal();
+}
+async function lmPick(i){if(!M||M.phase!=='pick'||!M.alive.includes(me.id)||Date.now()>M.deadline)return;try{await lmMe().update({pickKey:lmKey(),pick:i})}catch(e){}}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t||!M)return;
+  if(t.dataset.lmOpt!=null)lmPick(+t.dataset.lmOpt);
+  else if(t.id==='lmNext'){lmUpdate(lmMakeRound(M.round+1,M.alive,M.usedQ||[]))}
+  else if(t.id==='lmAgain'){lmUpdate({status:'playing',gid:rid(6),alive:M.order,hist:[],winners:[],...lmMakeRound(1,M.order,[])})}
+  else if(t.id==='lmToLobby')lmUpdate({status:'waiting',round:0});
+});
+function lmTick(){
+  if(!M||M.status!=='playing'||M.phase!=='pick')return;
+  const s=Math.max(0,Math.ceil((M.deadline-Date.now())/1000));const el=$('lmClock');
+  if(el){el.textContent=s+'s';el.classList.toggle('low',s<=5)}
+  lmAdvance();
+}
+function lmRender(){
+  if(!M)return;
+  if(M.status==='waiting')return lmRenderLobby();
+  show('v-lm-game');
+  const host=M.host===me.id,alive=M.alive.includes(me.id),isK=M.killer===me.id,res=M.res;
+  // side: players
+  $('lmAliveTxt').textContent=`${M.alive.length} of ${M.order.length} alive`;
+  $('lmPpl').innerHTML=M.order.map((id,i)=>{const dead=!M.alive.includes(id),showK=M.phase==='reveal'&&id===M.killer;
+    const st=M.phase==='pick'&&!dead?(lmPickOf(id)!=null?'locked in':'choosing…'):'';
+    return`<li class="${dead?'dead':''}">${av(M.names[id],i)}<span class="n" style="flex:1">${esc(M.names[id])}${id===me.id?' (you)':''}</span>${showK?'<span class="pill k">Killer</span>':''}${dead?'<span class="pill">Out</span>':`<span class="muted" style="font-size:13px">${st}</span>`}</li>`}).join('');
+  $('lmHist').innerHTML=(M.hist||[]).map(h=>`<li><b>Round ${h.r}</b> · ${esc(h.q)}${/[?]$/.test(h.q)?'':'.'} ${esc(M.names[h.killer])} was the killer and picked <b>${esc(h.a)}</b>. ${h.died.length?esc(h.died.map(id=>M.names[id]).join(', '))+' died.':'Nobody died.'}</li>`).join('')||'<li>Nothing yet.</li>';
+  // stage
+  const rounds=`<div class="lm-rounds">${LM_SIZES.map((n,i)=>`<span class="${i+1===M.round?'now':i+1<M.round?'done':''}"><b>${n}</b>R${i+1}</span>`).join('')}</div>`;
+  let h=rounds;
+  const role=!alive?'<span class="lm-role d">You’re out. Watching.</span>':isK&&M.phase==='pick'?'<span class="lm-role k">You are the killer this round</span>':M.phase==='pick'?'<span class="lm-role">You’re crew. Avoid the killer’s pick.</span>':'';
+  if(M.phase==='pick'&&M.status==='playing'){
+    const mine=lmPickOf(me.id);
+    h+=`<div class="inline" style="justify-content:space-between">${role}<span class="lm-timer" id="lmClock"></span></div><h2>${esc(M.q)}</h2><p class="lm-msg" style="margin-top:2px">${M.opts.length} options. ${M.alive.length-1} crew ${M.alive.length-1===1?'is':'are'} hiding from one killer.</p>`;
+    h+=`<div class="lm-opts ${isK?'k':''}">${M.opts.map((o,i)=>`<button data-lm-opt="${i}" aria-pressed="${mine===i}" ${alive?'':'disabled'}>${esc(o)}</button>`).join('')}</div>`;
+    h+=`<p class="lm-msg">${!alive?'Only living players pick.':mine!=null?(isK?`You’re hunting whoever picks ${esc(M.opts[mine])}. You can change it until time’s up.`:`Locked in: ${esc(M.opts[mine])}. You can change it until time’s up.`):isK?'Pick the answer you think the crew will choose.':'Pick an answer. If the killer picks the same, you’re out.'}</p>`;
+  }else if(res){
+    const killedMe=res.died.includes(me.id);
+    h+=`<p class="lm-msg" style="margin:0">Round ${M.round}: ${esc(M.q)}</p><h2>The killer was ${esc(M.names[M.killer])}${M.killer===me.id?' (you)':''}</h2>`;
+    h+=`<div class="lm-opts">${M.opts.map((o,i)=>{const who=Object.entries(res.picks).filter(([id,v])=>v===i&&id!==M.killer).map(([id])=>M.names[id]);return`<button disabled class="${i===res.kp?'kill':'dim'}">${esc(o)}${who.length?`<small>${esc(who.join(', '))}</small>`:''}</button>`}).join('')}</div>`;
+    h+=`<p class="lm-msg" style="font-size:18px">${res.died.length?`${esc(res.died.map(id=>M.names[id]).join(', '))} ${res.died.length===1?'was':'were'} caught.${killedMe?' That includes you.':''}`:'Nobody was caught. Everyone survives.'}</p>${res.auto.length?`<p class="lm-msg" style="font-size:14px;opacity:.7">Time ran out for ${esc(res.auto.map(id=>M.names[id]).join(', '))}, so the game picked for them.</p>`:''}`;
+    if(M.status==='over'){
+      const w=M.winners||[];const solo=w.length===1;
+      h+=`<div class="win ${solo&&w[0]===M.killer&&M.alive.length===1&&M.round<7?'':''}" style="margin-top:16px"><h2>${solo?esc(M.names[w[0]])+' is the last one standing!':w.length?'The survivors win!':'Nobody survived!'}</h2><p style="margin:6px 0 0">${solo?(M.round<7?'Everyone else was caught before round 7.':'Only one player made it through all 7 rounds.'):`${esc(w.map(id=>M.names[id]).join(', '))} made it through all 7 rounds.`}</p></div>`;
+      h+=host?'<div class="inline" style="margin-top:14px"><button id="lmAgain">Play again</button><button class="alt" id="lmToLobby">Back to lobby</button></div>':'<p class="lm-msg">Waiting for the host…</p>';
+    }else h+=host?'<div style="margin-top:14px"><button id="lmNext">Next round</button></div>':'<p class="lm-msg">Waiting for the host to start the next round…</p>';
+  }
+  if($('lmStage').dataset.sig!==h){$('lmStage').innerHTML=h;$('lmStage').dataset.sig=h}
+  lmTick();
+}
+function lmRenderLobby(){
+  show('v-lm-lobby');const host=M.host===me.id;
+  $('lmLbCode').textContent=M.code;
+  $('lmLbCount').textContent=`Players (${MP.length}/10)`;
+  $('lmLbPlayers').innerHTML=MP.map((p,i)=>`<li>${av(p.name,i)}<span style="flex:1">${esc(p.name)}</span>${p.id===M.host?'<span class="pill">Host</span>':''}${p.id===me.id?'<span class="pill">You</span>':''}</li>`).join('')||'<li class="muted">Waiting for players…</li>';
+  $('lmStart').classList.toggle('hide',!host);$('lmStart').disabled=MP.length<2;
+  $('lmStart').textContent=MP.length<2?'Waiting for 2+ players':'Start game';
+  $('lmErrLobby').textContent=host?'':'Waiting for the host to start…';
+}
+
+$('fbCreate').disabled=$('fbJoin').disabled=true;$('cnCreate').disabled=$('cnJoin').disabled=true;$('lmCreate').disabled=$('lmJoin').disabled=true;
+/* subtle 3D tilt on cards */
+if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches){document.addEventListener('pointermove',e=>{const el=e.target.closest&&e.target.closest('.g');document.querySelectorAll('.g').forEach(g=>{if(g!==el){g.style.removeProperty('--rx');g.style.removeProperty('--ry')}});if(!el)return;const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.style.setProperty('--rx',(-y*6).toFixed(2)+'deg');el.style.setProperty('--ry',(x*8).toFixed(2)+'deg')},{passive:true})}
 route();
 }
 </script>
