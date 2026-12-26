@@ -812,7 +812,7 @@ main{max-width:1240px;margin:auto;padding:24px 20px 60px}
   <div class="wl-wrap">
     <div class="panel">
       <h2>Snippet</h2>
-      <p class="muted" style="margin:0"><b>Tracklist Quiz edition:</b> 52 songs are built in, so the DJ just creates a lobby and presses Start. Friends can join from the Game Hub site or from this same file. </p><p class="muted" style="margin:0">The host plays a tiny piece of a song, and the first person to type its name wins the round. The piece gets longer if nobody gets it, but it's worth fewer points each time. Play solo or in teams.</p>
+      <p class="muted" style="margin:0"><b>Tracklist Quiz edition:</b> 52 songs are built in, so the DJ just creates a lobby and presses Start. Friends can join from the Game Hub site or from this same file. </p><p class="muted" style="margin:0">The host plays a tiny piece of a song, and the first person to type its name wins the round. The DJ can replay the clip or play a longer one, and longer clips are worth fewer points. Play solo or in teams.</p>
       <label class="field">Your name<input id="ssName" maxlength="14" autocomplete="nickname" placeholder="e.g. Sam"></label>
       <div><button id="ssCreate">Create lobby (you'll be the DJ)</button></div>
       <p class="err" id="ssErrCreate"></p>
@@ -846,6 +846,7 @@ main{max-width:1240px;margin:auto;padding:24px 20px 60px}
           <label class="field">Songs to play<select id="ssCount"><option value="0">All loaded</option><option>5</option><option>10</option><option>15</option><option>20</option></select></label>
           <label class="field">Where clips start<select id="ssStartAt"><option value="mid">Somewhere in the middle</option><option value="start">From the beginning</option></select></label>
         </div>
+        <label style="display:flex;gap:10px;align-items:center;font-weight:700"><input type="checkbox" id="ssAuto" style="width:20px;height:20px;min-height:0"> Play longer clips automatically (otherwise the DJ chooses)</label>
         <label style="display:flex;gap:10px;align-items:center;font-weight:700"><input type="checkbox" id="ssDjPlays" style="width:20px;height:20px;min-height:0"> I'm guessing too (no peeking at the list!)</label>
       </div>
       <p class="muted" id="ssGuestSet" style="margin:0;font-weight:700"></p>
@@ -2831,21 +2832,22 @@ $('ssStart').onclick=async()=>{
   ssRound(1);
 };
 function ssRound(r){
-  ssClearTimers();ssJudged='';ssCurR=r;ssLive=true;const s=SS_LIST[ssOrder[r-1]];
+  ssClearTimers();ssJudged='';ssCurR=r;ssLive=true;ssBusy=false;const s=SS_LIST[ssOrder[r-1]];
   ssOffset=s.packed||$('ssStartAt').value==='start'?0:Math.max(0,(s.dur||60)*(0.25+Math.random()*0.2));
   if(ssOffset+SS_ST[SS_ST.length-1].d>s.dur)ssOffset=Math.max(0,s.dur-SS_ST[SS_ST.length-1].d-1);
   ssAudio.src=s.url;ssUpdate({round:r,phase:'play',stage:0,playing:false,title:null,winner:null,stageAt:Date.now()}).then(()=>ssPlayStage(r,0));
 }
+let ssCurStage=0,ssBusy=false;
 function ssPlayStage(r,st){
-  if(!ssLive||ssCurR!==r)return;
+  if(!ssLive||ssCurR!==r||ssBusy)return;ssCurStage=st;ssBusy=true;
   const seg=SS_ST[st];try{ssAudio.currentTime=ssOffset}catch(e){}
   const go=()=>{ssAudio.play().catch(()=>{$('ssDjMsg')&&($('ssDjMsg').textContent='Tap "Play clip again" to let the browser play sound.')});ssUpdate({stage:st,playing:true,stageAt:Date.now()});
-    ssTimers.push(setTimeout(()=>{ssAudio.pause();ssUpdate({playing:false,stageAt:Date.now()});
-      ssTimers.push(setTimeout(()=>{if(st+1<SS_ST.length)ssPlayStage(r,st+1);else ssReveal(null)},st+1<SS_ST.length?SS_GAP:SS_LASTGAP))},seg.d*1000))};
+    ssTimers.push(setTimeout(()=>{ssAudio.pause();ssBusy=false;ssUpdate({playing:false,stageAt:Date.now()});
+      if($('ssAuto').checked)ssTimers.push(setTimeout(()=>{if(st+1<SS_ST.length)ssPlayStage(r,st+1);else ssReveal(null)},st+1<SS_ST.length?SS_GAP:SS_LASTGAP))},seg.d*1000))};
   if(ssAudio.readyState>=1)go();else ssAudio.addEventListener('loadedmetadata',()=>{try{ssAudio.currentTime=ssOffset}catch(e){}go()},{once:true});
 }
 function ssReveal(win){
-  if(!ssLive)return;ssLive=false;ssClearTimers();try{ssAudio.pause()}catch(e){}
+  if(!ssLive)return;ssLive=false;ssBusy=false;ssClearTimers();try{ssAudio.pause()}catch(e){}
   const title=SS_LIST[ssOrder[ssCurR-1]].title;if(win)ssRes.push({r:ssCurR,by:win.by,pts:win.pts});
   ssUpdate({phase:'reveal',playing:false,title,winner:win,res:[...ssRes],revealAt:Date.now()});
   const rr=ssCurR;ssNextT=setTimeout(()=>{if(!ssLive&&ssCurR===rr)ssAfter()},6000);
@@ -2866,6 +2868,8 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t||!S)return;
   if(t.id==='ssGo')ssGuess();
   else if(t.id==='ssSkipSong'&&S.host===me.id)ssReveal(null);
+  else if(t.id==='ssAgainClip'&&S.host===me.id){ssClearTimers();ssPlayStage(ssCurR,ssCurStage)}
+  else if(t.id==='ssLonger'&&S.host===me.id&&ssCurStage+1<SS_ST.length){ssClearTimers();ssPlayStage(ssCurR,ssCurStage+1)}
   else if(t.id==='ssNextBtn'&&S.host===me.id)ssAfter();
   else if(t.id==='ssReplay'&&S.host===me.id){try{ssAudio.currentTime=ssOffset;ssAudio.play();ssTimers.push(setTimeout(()=>ssAudio.pause(),15000))}catch(err){}}
   else if(t.id==='ssAgain'&&S.host===me.id)ssUpdate({status:'waiting'});
@@ -2895,9 +2899,9 @@ function ssRender(){
   }else{
     h+=`<div class="ss-eq ${S.playing?'on':''}">${Array.from({length:18},()=>'<i></i>').join('')}</div>`+bar;
     if(!done){
-      h+=`<div class="ss-status">${S.playing?`Playing ${SS_ST[S.stage].d} seconds… worth ${SS_ST[S.stage].p} points`:S.stage+1<SS_ST.length?`Guess now. Next a longer clip worth ${SS_ST[S.stage+1].p}.`:'Last chance to guess!'}</div>`;
+      h+=`<div class="ss-status">${S.playing?`Playing ${SS_ST[S.stage].d} seconds… worth ${SS_ST[S.stage].p} points`:`Guess now for ${SS_ST[S.stage].p} points. ${host?'':'The DJ can replay this clip or play a longer one.'}`}</div>`;
       if(playing)h+=`<div class="ss-guess"><input id="ssIn" autocomplete="off" spellcheck="false" placeholder="Type the song title and press Enter" maxlength="80"><button id="ssGo">Guess</button></div><p class="muted" style="color:#c9d4ff;font-size:14px;margin:8px 0 0">Guess as often as you like. The first correct title wins the round.</p>`;
-      if(host)h+=`<p class="ss-status" id="ssDjMsg" style="font-size:14px;opacity:.75">The music plays from this device, so keep it unmuted.</p><div class="inline" style="margin-top:8px"><button class="alt" id="ssSkipSong">Skip this song</button></div>`;
+      if(host){const nx=SS_ST[S.stage+1],busy=S.playing;h+=`<div class="inline" style="margin-top:14px"><button id="ssAgainClip" ${busy?'disabled':''}>\u21bb Replay ${SS_ST[S.stage].d}s (${SS_ST[S.stage].p})</button>${nx?`<button class="warm" id="ssLonger" ${busy?'disabled':''}>Longer clip: ${nx.d}s (${nx.p})</button>`:''}<button class="alt" id="ssSkipSong">Reveal answer</button></div><p class="ss-status" id="ssDjMsg" style="font-size:14px;opacity:.75">You decide when to replay, go longer or reveal. The music plays from this device, so keep it unmuted.</p>`}
     }else{
       h+=`<div class="ss-win"><small>The song was</small><b>${esc(S.title||'')}</b><div style="font-weight:800;margin-top:6px">${win?`${esc(win.name)} got it on the ${SS_ST[win.stage].l.toLowerCase()} clip for ${win.pts} points!`:'Nobody got it.'}</div></div>`;
       if(host)h+=`<div class="inline" style="margin-top:14px;justify-content:space-between"><span style="font-weight:700;opacity:.8" id="ssNextIn"></span><span class="inline"><button class="alt" id="ssReplay">Play the clip again</button><button class="alt" id="ssNextBtn">${S.round>=S.total?'See results':'Next song'}</button></span></div>`;
