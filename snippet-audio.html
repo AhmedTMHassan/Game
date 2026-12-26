@@ -2700,7 +2700,10 @@ $('qzCreate').disabled=$('qzJoin').disabled=true;
 const SS_ST=[{d:1.2,p:1000,l:'Hard'},{d:3,p:650,l:'Medium'},{d:7,p:350,l:'Easy'},{d:15,p:150,l:'Full clip'}];
 const SS_GAP=5000,SS_LASTGAP=8000;
 let SS_LIST=[],S=null,SP=[],SG=[],ssCode=null,ssUnsub=[],ssTimers=[],ssAudio=null,ssJudged='',ssNextT=null,ssTick=null;
-const ssRef=c=>db.doc('ss/'+c);
+
+// DJ audio broadcast
+let ssAudioPeer=null, ssAudioStream=null, ssAudioCalls=[];
+let ssRemoteAudio=null, ssConnectedPeers=new Set();const ssRef=c=>db.doc('ss/'+c);
 const ssPlayers=c=>db.collection('ss/'+c+'/players');
 const ssMe=()=>db.doc('ss/'+ssCode+'/players/'+me.id);
 const ssKey=()=>S.gid+'_'+S.round;
@@ -2798,7 +2801,7 @@ $('ssJoin').onclick=async()=>{
 function ssEnter(c){
   ssClear();ssCode=c;S=null;SP=[];SG=[];
   ssUnsub.push(ssRef(c).onSnapshot(s=>{if(!s.exists){ssClear();S=null;ssCode=null;show('v-ss-menu');$('ssErrJoin').textContent='That lobby was closed.';return}S=s.data();ssRender()},()=>{$('ssErrLobby').textContent='Lost connection to the lobby.'}));
-  ssUnsub.push(ssPlayers(c).onSnapshot(s=>{SP=s.docs.map(d=>d.data()).sort((a,b)=>a.joined-b.joined);ssRender()}));
+  ssUnsub.push(ssPlayers(c).onSnapshot(s=>{SP=s.docs.map(d=>d.data()).sort((a,b)=>a.joined-b.joined);ssAudioNetSetup();ssAudioBroadcast();ssRender();}));
   ssUnsub.push(db.collection('ss/'+c+'/guesses').onSnapshot(s=>{SG=s.docs.map(d=>d.data());ssJudge();ssRender()}));
   ssTick=setInterval(()=>{const c2=$('ssNextIn');if(c2&&S&&S.phase==='reveal'&&S.host===me.id){const s2=Math.max(0,Math.ceil((S.revealAt+6000-Date.now())/1000));c2.textContent=S.round>=S.total?'':`Next song in ${s2}s`}},300);
 }
@@ -2807,6 +2810,7 @@ async function ssLeave(){
     if(S.host===me.id){if(S.status==='waiting'){for(const d of (await ssPlayers(ssCode).get()).docs)await db.doc('ss/'+ssCode+'/players/'+d.data().id).delete();await ssRef(ssCode).delete()}else await ssUpdate({status:'over',ended:'dj'})}
     else if(S.status==='waiting')await ssMe().delete();
   }catch(e){}}
+  ssAudioNetCleanup();
   ssClear();S=null;SP=[];SG=[];ssCode=null;
 }
 $('ssLeave').onclick=async()=>{await ssLeave();show('v-ss-menu')};
@@ -2824,7 +2828,17 @@ $('ssStart').onclick=async()=>{
   const players=SP.filter(p=>st.djPlays||p.id!==S.host);
   if(!players.length){$('ssErrLobby').textContent='Nobody is guessing yet. Wait for friends to join, or tick "I\u2019m guessing too".';return}
   if(st.play==='teams'&&new Set(players.map(p=>p.team%st.teamN)).size<2){$('ssErrLobby').textContent='Teams need players on at least 2 teams. Try "Shuffle teams evenly".';return}
-  ssAudio=ssAudio||new Audio();try{ssAudio.muted=true;ssAudio.src=SS_LIST[0].url;await ssAudio.play();ssAudio.pause();ssAudio.muted=false}catch(e){}
+  ssAudio=ssAudio||new Audio();
+
+  try{
+    ssAudio.muted=true;
+    ssAudio.src=SS_LIST[0].url;
+    await ssAudio.play();
+    ssAudio.pause();
+    ssAudio.muted=false;
+  }catch(e){}
+
+  ssAudioNetSetup();
   ssOrder=qzShuf(SS_LIST.map((_,i)=>i));if(st.count)ssOrder=ssOrder.slice(0,st.count);
   const names={},teams={};players.forEach(p=>{names[p.id]=p.name;teams[p.id]=(p.team||0)%st.teamN});
   ssGid=rid(6);ssRes=[];
@@ -2876,6 +2890,120 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.target.id==='ssIn'&&e.key==='Enter'){e.preventDefault();ssGuess()}});
 function ssScores(){const s={};(S.order||[]).forEach(id=>s[id]=0);(S.res||[]).forEach(r=>{if(r.by in s)s[r.by]+=r.pts});return s}
+/* ---------- live DJ audio broadcast ---------- */
+
+function ssAudioNetSetup(){
+  if(!S || !ssCode) return;
+
+  // DJ creates the audio peer
+  if(S.host === me.id){
+    if(ssAudioPeer) return;
+
+    ssAudioPeer = new Peer();
+
+    ssAudioPeer.on('open', async id=>{
+      try{
+        await ssUpdate({audioPeerId:id});
+      }catch(e){}
+    });
+
+    ssAudioPeer.on('call', call=>{
+      if(ssAudioStream){
+        call.answer(ssAudioStream);
+        ssAudioCalls.push(call);
+      }
+    });
+
+    ssAudioPeer.on('error', e=>{
+      console.error('DJ audio peer error:',e);
+    });
+
+    return;
+  }
+
+  // Other players create their own audio peer
+  if(ssAudioPeer) return;
+
+  ssAudioPeer = new Peer();
+
+  ssAudioPeer.on('open', async id=>{
+    try{
+      await ssMe().update({audioPeerId:id});
+    }catch(e){}
+  });
+
+  ssAudioPeer.on('call', call=>{
+    call.answer();
+
+    call.on('stream', stream=>{
+      if(!ssRemoteAudio){
+        ssRemoteAudio=new Audio();
+        ssRemoteAudio.autoplay=true;
+        ssRemoteAudio.controls=true;
+        ssRemoteAudio.style.width='100%';
+      }
+
+      ssRemoteAudio.srcObject=stream;
+
+      ssRemoteAudio.play().catch(()=>{
+        const msg=$('ssDjMsg');
+        if(msg) msg.textContent='Tap the audio player to hear the DJ.';
+      });
+    });
+
+    call.on('close',()=>{
+      if(ssRemoteAudio){
+        ssRemoteAudio.pause();
+        ssRemoteAudio.srcObject=null;
+      }
+    });
+  });
+}
+
+function ssAudioBroadcast(){
+  if(!S || S.host!==me.id || !ssAudioPeer || !ssAudio) return;
+
+  if(!ssAudioStream){
+    if(!ssAudio.captureStream){
+      console.error('This browser does not support audio capture.');
+      return;
+    }
+    ssAudioStream=ssAudio.captureStream();
+  }
+
+  SP.forEach(p=>{
+    if(!p.audioPeerId || ssConnectedPeers.has(p.audioPeerId)) return;
+
+    try{
+      const call=ssAudioPeer.call(p.audioPeerId,ssAudioStream);
+      if(call){
+        ssConnectedPeers.add(p.audioPeerId);
+        ssAudioCalls.push(call);
+      }
+    }catch(e){
+      console.error('Audio connection failed:',e);
+    }
+  });
+}
+
+function ssAudioNetCleanup(){
+  ssAudioCalls.forEach(c=>{try{c.close()}catch(e){}});
+  ssAudioCalls=[];
+  ssConnectedPeers.clear();
+
+  if(ssAudioPeer){
+    try{ssAudioPeer.destroy()}catch(e){}
+    ssAudioPeer=null;
+  }
+
+  if(ssRemoteAudio){
+    ssRemoteAudio.pause();
+    ssRemoteAudio.srcObject=null;
+    ssRemoteAudio=null;
+  }
+
+  ssAudioStream=null;
+}
 function ssRender(){
   if(!S)return;
   if(S.status==='waiting')return ssRenderLobby();
