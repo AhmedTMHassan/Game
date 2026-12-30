@@ -885,10 +885,10 @@ main{max-width:1240px;margin:auto;padding:24px 20px 60px}
 .ra-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .ra-topic{display:inline-flex;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.12);font-weight:800;font-size:13px;letter-spacing:.02em}
 .ra-hold{display:flex;align-items:center;gap:14px;margin:16px 0 4px}
-.ra-orb{width:64px;height:64px;flex:none;border-radius:50%;position:relative;
+.ra-orb{width:64px;height:64px;transform:scale(var(--sz,1));transition:transform .4s;flex:none;border-radius:50%;position:relative;
   background:radial-gradient(circle at 35% 30%,#ffe08a,#ff9a2e 45%,#d4471b 80%);box-shadow:0 0 30px rgba(255,140,40,.7),inset -6px -8px 14px rgba(0,0,0,.3);animation:raPulse var(--sp,1.2s) ease-in-out infinite}
 .ra-orb::before{content:"";position:absolute;inset:-8px;border-radius:50%;border:3px dotted rgba(255,200,120,.6)}
-@keyframes raPulse{50%{transform:scale(1.12)}}
+@keyframes raPulse{50%{transform:scale(calc(var(--sz,1) * 1.1))}}
 .ra-hold b{font:700 22px/1.15 var(--fh)}
 .ra-fuse{height:12px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:10px}
 .ra-fuse i{display:block;height:100%;background:linear-gradient(90deg,#ff5a2e,#ffc24a);border-radius:99px;transition:width .25s linear}
@@ -934,13 +934,27 @@ main{max-width:1240px;margin:auto;padding:24px 20px 60px}
 .ra-depth .bar{grid-column:1/4;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
 .ra-depth .bar i{display:block;height:100%;background:linear-gradient(90deg,#5fb4ff,#1b3a8f 60%,#0a0f33)}
 .ra-share{font-size:22px;letter-spacing:2px;margin:8px 0 0}
+.ra-ring{position:relative;height:clamp(300px,52vw,380px);margin:14px 0 4px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.07),transparent)}
+.ra-seat{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;width:104px;text-align:center;transition:opacity .3s}
+.ra-seat b{font-size:13px;line-height:1.1;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ra-seat .hearts{font-size:12px;letter-spacing:1px}
+.ra-seat .lb{width:64px;height:5px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}
+.ra-seat .lb i{display:block;height:100%;background:linear-gradient(90deg,#ff7a8a,#e5484d)}
+.ra-seat .av{width:44px;height:44px;font-size:18px}
+.ra-seat .ra-orb{width:48px;height:48px}
+.ra-seat.hold b{color:#ffc24a}
+.ra-seat.out{opacity:.35}
+.ra-mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:48%;text-align:center;display:grid;gap:4px}
+.ra-mid b{font:700 clamp(16px,2.6vw,21px)/1.15 var(--fh)}
+.ra-mid span{font-size:13px;color:rgba(255,255,255,.72);font-weight:600}
+@media (max-width:520px){.ra-seat{width:78px}.ra-seat b{font-size:11px;max-width:76px}.ra-seat .av{width:34px;height:34px;font-size:15px}.ra-seat .ra-orb{width:38px;height:38px}.ra-mid{width:40%}}
 </style>
 <section id="v-ra-menu" class="hide">
   <div class="wl-wrap">
     <div class="panel">
       <h2>Rare Answers</h2>
       <p class="muted" style="margin:0"><b>Dive:</b> 7 prompts like "Name a bone in the human body", 25 seconds each. Give one answer per prompt. The rarer it is, the deeper you sink: every point is 10 metres, down to 7,000 m. Obvious answers barely get you wet. Find the rarest answer for a full 1,000 m.</p>
-      <p class="muted" style="margin:0"><b>Pass the Fuse:</b> take turns naming answers nobody has said, and don't be holding the fuse when it goes off.</p>
+      <p class="muted" style="margin:0"><b>Online, Puffer Party:</b> 2 to 10 players in a circle, same prompt for everyone. Name an answer nobody has said to pass the puffer clockwise. Nobody sees the fuse: if it pops on you, you lose a life. Rare answers fill your life bar and win lives back. Last one standing wins.</p>
       <label class="field">Your name<input id="raName" maxlength="14" autocomplete="nickname" placeholder="e.g. Sam"></label>
       <div class="inline"><button class="warm" id="raDaily">Today’s dive</button><button id="raCreate">Create online lobby</button><button class="alt" id="raSoloBtn">Play solo</button></div><p class="muted" id="raDailyMsg" style="margin:0;font-size:14px">Today’s dive is the same 7 prompts for everyone, one go per day.</p>
       <p class="err" id="raErrCreate"></p>
@@ -966,11 +980,16 @@ main{max-width:1240px;margin:auto;padding:24px 20px 60px}
       <p class="muted" style="margin:0">Friends open the Game Hub, choose Rare Answers and enter the code. 2 to 10 players.</p>
       <div class="qz-set" id="raSettings" style="width:100%">
         <div class="field">Topics<details class="dd"><summary><span id="raCatSum">All topics</span></summary><div class="cat-chips" id="raCats"></div></details></div>
-        <div class="field">Mode<div class="seg" id="raMode"><button data-v="dive" aria-pressed="true">Dive</button><button data-v="fuse">Pass the Fuse</button></div></div>
+        <div class="field" id="raModeWrap">Mode<div class="seg" id="raMode"><button data-v="dive" aria-pressed="true">Dive</button><button data-v="fuse">Pass the Fuse</button></div></div>
         <div class="field ra-dv">Prompts<div class="seg" id="raNum"><button data-v="5">5</button><button data-v="7" aria-pressed="true">7</button><button data-v="10">10</button></div></div>
         <div class="field ra-dv">Seconds per prompt<div class="seg" id="raSecs"><button data-v="15">15</button><button data-v="25" aria-pressed="true">25</button><button data-v="40">40</button></div></div>
-        <div class="field ra-fz hide">Fuse<div class="seg" id="raFuse"><button data-v="short">Short (8–15s)</button><button data-v="normal" aria-pressed="true">Normal (10–30s)</button><button data-v="long">Long (20–40s)</button></div></div>
-        <div class="field ra-fz hide">Starting hearts<div class="seg" id="raHearts"><button data-v="2">2</button><button data-v="3" aria-pressed="true">3</button><button data-v="4">4</button></div></div>
+        <div class="field ra-fz hide">Fuse length (hidden from players)<div class="seg" id="raFuse"><button data-v="short">Short (8–15s)</button><button data-v="normal" aria-pressed="true">Normal (10–30s)</button><button data-v="long">Long (20–40s)</button></div></div>
+        <div class="field ra-fz hide">Starting lives<div class="seg" id="raLives"><button data-v="1">1</button><button data-v="2" aria-pressed="true">2</button><button data-v="3">3</button></div></div>
+        <div class="field ra-fz hide">Maximum lives<div class="seg" id="raMaxL"><button data-v="2">2</button><button data-v="3" aria-pressed="true">3</button><button data-v="5">5</button></div></div>
+        <div class="field ra-fz hide">Points per extra life<div class="seg" id="raLifePts"><button data-v="300">300</button><button data-v="600" aria-pressed="true">600</button><button data-v="1000">1,000</button></div></div>
+        <div class="field ra-fz hide">Minimum turn<div class="seg" id="raMinT"><button data-v="5">5s</button><button data-v="8" aria-pressed="true">8s</button><button data-v="12">12s</button></div></div>
+        <label class="field" id="raMaxPWrap">Maximum players<select id="raMaxP"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option selected>10</option></select></label>
+        <div class="seg hide" id="raHearts"><button data-v="3" aria-pressed="true">3</button></div>
       </div>
       <p class="muted" id="raGuestSet" style="margin:0;font-weight:700"></p>
       <div class="inline"><button id="raStart">Start game</button><button class="alt" id="raLeave">Leave</button></div>
@@ -1430,7 +1449,7 @@ const GAMES=[
   {id:'emoji-guess',name:'Emoji Guess',desc:'2–10 players online. Rappers, singers, actors, footballers, countries, songs, films, TV and brands as emoji. First to guess scores most.',live:true},
   {id:'quiz',name:'Quiz Night',desc:'Any number of players, solo or teams. General knowledge with tap or type answers, easy to hard, and the topics and question count you choose.',live:true},
   {id:'snippet',name:'Snippet',desc:'Guess the song from a tiny clip, solo or in teams. The DJ loads their own songs, and the first correct title wins.',live:true},
-  {id:'rare-answers',name:'Rare Answers',desc:'Solo, daily or 2–10 players online. One answer per prompt: the rarer it is, the deeper you sink, down to 7,000 m. Plus a Pass the Fuse mode.',live:true},
+  {id:'rare-answers',name:'Rare Answers',desc:'Solo or daily dive: one answer per prompt, the rarer it is the deeper you sink. Online, 2–10 players pass the puffer round a circle before it pops.',live:true},
   {id:'countries',name:'Name Every Country',desc:'Race the clock to name all 197 countries together, solo or online, with a live world map.',live:true},
 ];
 $('gameList').innerHTML=GAMES.map(g=>`<div class="g ${g.live?'live':''}"><span class="tag">Play now</span><h3>${g.name}</h3><p>${g.desc}</p>${g.live?`<button data-go="${g.id}">Play</button>`:''}</div>`).join('');
@@ -3110,6 +3129,7 @@ const RA_METER=200,RA_MAXH=5;
 let RA=null,RP=[],raCode=null,raUnsub=[],raTimer=null,raDone=new Set(),raSoloSetup=false,raSent='';
 const raRef=c=>db.doc('ra/'+c),raPlayers=c=>db.collection('ra/'+c+'/players'),raMe=()=>db.doc('ra/'+raCode+'/players/'+me.id);
 const raSolo=()=>RA&&RA.solo;
+let raSkew=0;const raNow=()=>Date.now()+raSkew;   // guests follow the host's clock, so phones with a wrong clock still agree
 
 /* ---------- answers and spelling ---------- */
 const raN=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,'and').replace(/^the /,'').replace(/[^a-z0-9]/g,'');
@@ -3140,23 +3160,28 @@ function raPickPrompt(cats,usedP){
   let pool=RA_BANK.map((b,i)=>[b,i]).filter(([b])=>cats.includes(b[0])).map(([,i])=>i);
   const fresh=pool.filter(i=>!usedP.includes(i));return fresh.length?fresh[Math.floor(Math.random()*fresh.length)]:pool[Math.floor(Math.random()*pool.length)];
 }
-function raNewRound(G,holder){
-  const pi=raPickPrompt(G.set.cats,G.usedP||[]),f=RA_FUSE[G.set.fuse],len=Math.round((f[0]+Math.random()*(f[1]-f[0]))*1000);
-  return{phase:'play',pi,usedP:[...(G.usedP||[]),pi].slice(-80),used:[],log:[],holder,deadline:Date.now()+len,fuseLen:len,seq:(G.seq||0)+1,boom:null,resumeAt:0};
+const raMin=G=>(G.set.minTurn||RA_FUSE[G.set.fuse][2])*1000,raLifePts=G=>G.set.lifePts||RA_METER,raMaxL=G=>G.set.maxLives||RA_MAXH;
+function raNewRound(G,holder,keep){
+  // Like Puffer Party, the same prompt carries on across turns; it changes after it has gone off twice.
+  const f=RA_FUSE[G.set.fuse],len=Math.round((f[0]+Math.random()*(f[1]-f[0]))*1000),now=Date.now();
+  const base={phase:'play',holder,deadline:now+len,fuseLen:len,fuseAt:now,seq:(G.seq||0)+1,boom:null,resumeAt:0};
+  if(keep)return{...base,pBooms:G.pBooms||0};
+  const pi=raPickPrompt(G.set.cats,G.usedP||[]);
+  return{...base,pi,usedP:[...(G.usedP||[]),pi].slice(-80),used:[],log:[],pBooms:0};
 }
 function raNext(G,id,alive){const o=G.order.filter(x=>alive.includes(x));if(!o.length)return null;const i=G.order.indexOf(id);for(let k=1;k<=G.order.length;k++){const c=G.order[(i+k)%G.order.length];if(alive.includes(c))return c}return o[0]}
 function raStartState(set,order,names){
-  const hearts={},meter={},pts={};order.forEach(id=>{hearts[id]=set.hearts;meter[id]=0;pts[id]=0});
+  const hearts={},meter={},pts={};order.forEach(id=>{hearts[id]=set.lives||set.hearts;meter[id]=0;pts[id]=0});
   const G={status:'playing',gid:rid(6),set,order,names,hearts,meter,pts,alive:[...order],usedP:[],seq:0,winner:null};
   return Object.assign(G,raNewRound(G,order[Math.floor(Math.random()*order.length)]));
 }
 function raAnswer(G,id,ai,fixed){
   const t=raList(G.pi)[ai].t,p=RA_TIER[t][1],hearts={...G.hearts},meter={...G.meter},pts={...G.pts};
   pts[id]=(pts[id]||0)+p;let m=(meter[id]||0)+p,gain=false;
-  while(m>=RA_METER&&hearts[id]<RA_MAXH){m-=RA_METER;hearts[id]++;gain=true}
-  meter[id]=Math.min(m,RA_METER);
-  const f=RA_FUSE[G.set.fuse],now=Date.now();let deadline=G.deadline;
-  if(deadline-now<f[2]*1000)deadline=now+f[2]*1000;   // passing with little time left gives the next player a minimum
+  while(m>=raLifePts(G)&&hearts[id]<raMaxL(G)){m-=raLifePts(G);hearts[id]++;gain=true}
+  meter[id]=Math.min(m,raLifePts(G));
+  const now=Date.now();let deadline=G.deadline;
+  if(deadline-now<raMin(G))deadline=now+raMin(G);   // passing with little time left gives the next player a minimum
   const holder=G.solo?id:raNext(G,id,G.alive);
   return{used:[...G.used,ai],log:[...G.log,{id,ai,fixed,gain}],hearts,meter,pts,holder,deadline,seq:G.seq+1};
 }
@@ -3164,7 +3189,8 @@ function raExplode(G){
   const id=G.holder,hearts={...G.hearts};hearts[id]=Math.max(0,hearts[id]-1);
   const alive=hearts[id]?G.alive:G.alive.filter(x=>x!==id);
   const L=raList(G.pi),missed=L.map((a,i)=>[a,i]).filter(([a,i])=>a.t>=3&&!G.used.includes(i)).sort(()=>Math.random()-.5).slice(0,4).map(([a])=>a.name);
-  const patch={hearts,alive,phase:'boom',boom:{id,out:!hearts[id],missed,prompt:RA_BANK[G.pi][1]},resumeAt:Date.now()+4500,seq:G.seq+1};
+  const pBooms=(G.pBooms||0)+1;
+  const patch={hearts,alive,phase:'boom',pBooms,boom:{id,out:!hearts[id],missed:pBooms>=2?missed:[],newPrompt:pBooms>=2,prompt:RA_BANK[G.pi][1]},resumeAt:Date.now()+3500,seq:G.seq+1};
   if(G.solo?!hearts[id]:alive.length<=1){patch.status='over';patch.winner=G.solo?null:alive[0]||null}
   return patch;
 }
@@ -3176,15 +3202,16 @@ $('raCats').innerHTML=`<label style="border-color:var(--blue)"><input type="chec
 $('raCodeIn').oninput=()=>{$('raCodeIn').value=$('raCodeIn').value.toUpperCase().replace(/[^A-Z]/g,'')};
 $('raCodeIn').onkeydown=e=>{if(e.key==='Enter')$('raJoin').click()};
 function raNeedName(el){const n=$('raName').value.trim();if(!n){$(el).textContent='Type your name first.';$('raName').focus();return null}me.name=n;store.set('gh_name',n);return n}
-async function raUpdate(p){if(raSolo()){Object.assign(RA,p);raRender();return}try{await raRef(raCode).update(p)}catch(e){$('raErrLobby').textContent='Could not save. Check your connection.'}}
+async function raUpdate(p){if(raSolo()){Object.assign(RA,p);raRender();return}try{await raRef(raCode).update({...p,t:Date.now()})}catch(e){$('raErrLobby').textContent='Could not save. Check your connection.'}}
 function raClear(){raUnsub.forEach(f=>{try{f()}catch(e){}});raUnsub=[];clearInterval(raTimer)}
 const raPick=id=>(([...$(id).children].find(b=>b.getAttribute('aria-pressed')==='true')||$(id).children[1]).dataset.v);
-function raReadSet(){return{mode:raPick0('raMode'),n:+raPick('raNum'),secs:+raPick('raSecs'),cats:[...$('raCats').querySelectorAll('input[value]:checked')].map(x=>x.value),fuse:raPick('raFuse'),hearts:+raPick('raHearts')}}
+function raReadSet(){return{mode:raSolo()?raPick0('raMode'):'fuse',lives:+raPick('raLives'),maxLives:+raPick('raMaxL'),lifePts:+raPick('raLifePts'),minTurn:+raPick('raMinT'),maxP:+$('raMaxP').value,n:+raPick('raNum'),secs:+raPick('raSecs'),cats:[...$('raCats').querySelectorAll('input[value]:checked')].map(x=>x.value),fuse:raPick('raFuse'),hearts:+raPick('raHearts')}}
 const raPick0=id=>(([...$(id).children].find(b=>b.getAttribute('aria-pressed')==='true')||$(id).children[0]).dataset.v);
-function raModeUI(){const dv=raPick0('raMode')==='dive';document.querySelectorAll('.ra-dv').forEach(e=>e.classList.toggle('hide',!dv));document.querySelectorAll('.ra-fz').forEach(e=>e.classList.toggle('hide',dv))}
+function raModeUI(){const so=!!raSolo(),dv=so&&raPick0('raMode')==='dive';$('raModeWrap').classList.toggle('hide',!so);$('raMaxPWrap').classList.toggle('hide',so);document.querySelectorAll('.ra-dv').forEach(e=>e.classList.toggle('hide',!dv));document.querySelectorAll('.ra-fz').forEach(e=>e.classList.toggle('hide',dv))}
 function raCatSum(){const on=[...$('raCats').querySelectorAll('input[value]:checked')].map(x=>x.value);$('raCatSum').textContent=on.length===RA_TOPICS.length?'All topics':on.length?on.join(', '):'Pick at least one topic'}
 function raSaveSet(){raCatSum();if(RA&&!raSolo()&&RA.host===me.id&&RA.status==='waiting')raUpdate({set:raReadSet()})}
-['raMode','raNum','raSecs','raFuse','raHearts'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...$(id).children].forEach(x=>x.setAttribute('aria-pressed',x===b));raModeUI();raSaveSet()}));
+['raMode','raNum','raSecs','raFuse','raHearts','raLives','raMaxL','raLifePts','raMinT'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...$(id).children].forEach(x=>x.setAttribute('aria-pressed',x===b));raModeUI();raSaveSet()}));
+$('raMaxP').addEventListener('change',raSaveSet);
 $('raCats').addEventListener('change',e=>{
   if(e.target.id==='raAll')$('raCats').querySelectorAll('input[value]').forEach(x=>x.checked=e.target.checked);
   else $('raAll').checked=[...$('raCats').querySelectorAll('input[value]')].every(x=>x.checked);
@@ -3215,14 +3242,14 @@ $('raJoin').onclick=async()=>{
     if(!s.exists)$('raErrJoin').textContent='No lobby with that code. Check the letters, and make sure the host still has the page open.';
     else{const d=s.data(),ids=(await raPlayers(c).get()).docs.map(x=>x.data().id);
       if(d.status!=='waiting'&&!(d.order||[]).includes(me.id))$('raErrJoin').textContent='That game has already started.';
-      else if(ids.length>=10&&!ids.includes(me.id))$('raErrJoin').textContent='That lobby is full (10 players).';
+      else if(ids.length>=((d.set&&d.set.maxP)||10)&&!ids.includes(me.id))$('raErrJoin').textContent=`That lobby is full (${(d.set&&d.set.maxP)||10} players).`;
       else{if(!ids.includes(me.id))await db.doc('ra/'+c+'/players/'+me.id).set({id:me.id,name:me.name,joined:Date.now()});raEnter(c)}}
   }catch(e){$('raErrJoin').textContent='Could not join. Check your connection.'}
   $('raJoin').disabled=!db;
 };
 function raEnter(c){
   raClear();raCode=c;RA=null;RP=[];raDone=new Set();
-  raUnsub.push(raRef(c).onSnapshot(s=>{if(!s.exists){raClear();RA=null;raCode=null;show('v-ra-menu');$('raErrJoin').textContent='That lobby was closed.';return}RA=s.data();raHost();raRender()},()=>{$('raErrLobby').textContent='Lost connection to the lobby.'}));
+  raUnsub.push(raRef(c).onSnapshot(s=>{if(!s.exists){raClear();RA=null;raCode=null;show('v-ra-menu');$('raErrJoin').textContent='That lobby was closed.';return}RA=s.data();if(RA.t&&RA.host!==me.id)raSkew=RA.t-Date.now();else if(RA.host===me.id)raSkew=0;raHost();raRender()},()=>{$('raErrLobby').textContent='Lost connection to the lobby.'}));
   raUnsub.push(raPlayers(c).onSnapshot(s=>{RP=s.docs.map(d=>d.data()).sort((a,b)=>a.joined-b.joined);raHost();raRender()}));
   raTimer=setInterval(raTick,200);
 }
@@ -3240,7 +3267,7 @@ $('raStart').onclick=async()=>{
   const st=raReadSet();if(!st.cats.length){$('raErrLobby').textContent='Pick at least one topic.';return}
   if(raSolo()){RA=Object.assign({solo:true,host:me.id},st.mode==='dive'?dvStart(st,[me.id],{[me.id]:me.name}):raStartState(st,[me.id],{[me.id]:me.name}));raClear();raTimer=setInterval(raTick,200);raRender();return}
   if(RP.length<2){$('raErrLobby').textContent='You need at least 2 players.';return}
-  const ps=RP.slice(0,10),names={};ps.forEach(p=>names[p.id]=p.name);
+  const ps=RP.slice(0,st.maxP||10),names={};ps.forEach(p=>names[p.id]=p.name);
   raDone=new Set();await raUpdate(st.mode==='dive'?dvStart(st,ps.map(p=>p.id),names):raStartState(st,ps.map(p=>p.id),names));
 };
 
@@ -3257,28 +3284,29 @@ function raTick(){
   if(RA.mode==='dive')return dvTick();
   const host=RA.solo||RA.host===me.id,now=Date.now();
   if(host&&RA.phase==='play'&&now>RA.deadline+250){const k=raTk()+'x';if(!raDone.has(k)){raDone.add(k);raUpdate(raExplode(RA))}}
-  else if(host&&RA.phase==='boom'&&now>RA.resumeAt){const k=raTk()+'r';if(!raDone.has(k)){raDone.add(k);const b=RA.boom;raUpdate(raNewRound(RA,RA.solo?me.id:(b&&!b.out?b.id:raNext(RA,b?b.id:RA.holder,RA.alive))))}}
+  else if(host&&RA.phase==='boom'&&now>RA.resumeAt){const k=raTk()+'r';if(!raDone.has(k)){raDone.add(k);const b=RA.boom;raUpdate(raNewRound(RA,RA.solo?me.id:(b&&!b.out?b.id:raNext(RA,b?b.id:RA.holder,RA.alive)),!(b&&b.newPrompt)))}}
   raFuseDraw();if(RA.solo)raHostSoloNothing();
 }
 function raHostSoloNothing(){}
 function raFuseDraw(){
-  const bar=$('raFuseBar');if(!bar||!RA||RA.phase!=='play')return;
-  const left=Math.max(0,RA.deadline-Date.now()),fr=Math.min(1,left/RA.fuseLen);
-  bar.style.width=(fr*100)+'%';bar.parentNode.classList.toggle('low',left<4000);
-  const orb=$('raOrb');if(orb)orb.style.setProperty('--sp',(0.25+fr*1.1).toFixed(2)+'s');
+  // The real time left stays hidden (as in Puffer Party). The puffer only swells the longer the fuse has burned.
+  const orb=$('raOrb');if(!orb||!RA||RA.phase!=='play')return;
+  const el=Math.max(0,raNow()-(RA.fuseAt||RA.deadline-RA.fuseLen))/1000,g=Math.min(1,el/30);
+  orb.style.setProperty('--sz',(1+g*.55).toFixed(3));orb.style.setProperty('--sp',(1.3-g*.9).toFixed(2)+'s');
 }
 
 /* ---------- answering ---------- */
 async function raSubmit(){
   if(RA&&RA.mode==='dive')return dvSubmit();
-  const inp=$('raIn');if(!inp||!RA||RA.phase!=='play'||RA.holder!==me.id)return;
+  const inp=$('raIn');if(!inp||!RA||RA.phase!=='play')return;
   const txt=inp.value.trim();if(!txt)return;const msg=$('raMsg');
+  if(RA.holder!==me.id){msg.textContent='Not your turn yet. Keep it ready and press Enter when the puffer reaches you.';msg.className='ra-msg';return}
   const m=raMatch(RA.pi,txt);
   if(!m){msg.textContent=`“${txt}” isn’t on our list. Try another.`;msg.className='ra-msg bad';inp.select();return}
   if(m.tie){msg.textContent='That’s close to more than one answer. Check your spelling.';msg.className='ra-msg bad';inp.select();return}
   const a=raList(RA.pi)[m.ai];
   if(RA.used.includes(m.ai)){msg.textContent=`${a.name} has already been said.`;msg.className='ra-msg bad';inp.select();return}
-  const tk=raTk();if(raSent===tk)return;raSent=tk;inp.value='';
+  const tk=raTk();if(raSent===tk)return;raSent=tk;inp.value='';if(!RA.solo){msg.textContent='Sending…';msg.className='ra-msg'}
   if(RA.solo){raUpdate(raAnswer(RA,me.id,m.ai,m.fixed));return}
   try{await raMe().update({sub:{tk,ai:m.ai,fixed:m.fixed}})}catch(e){raSent='';msg.textContent='Could not send. Try again.';msg.className='ra-msg bad'}
 }
@@ -3299,22 +3327,24 @@ function raRender(){
   if(!RA)return;
   if(RA.status==='waiting')return raRenderLobby();
   if(RA.mode==='dive')return dvRender();
-  $('raStage').classList.remove('dv');$('raPpl').className='ra-ppl';$('raSideNote').textContent='Every answer adds its points to your heart meter. Fill it (200 points) to win a heart back, up to 5.';
+  $('raStage').classList.remove('dv');$('raPpl').className='ra-ppl';$('raSideNote').textContent=`Every answer adds its points to your life bar. Fill it (${raLifePts(RA)} points) to win a life back, up to ${raMaxL(RA)}. The puffer passes clockwise round the circle.`;
   show('v-ra-game');
-  const solo=RA.solo,L=raList(RA.pi),b=RA_BANK[RA.pi],mine=RA.holder===me.id,start=RA.set.hearts;
+  const solo=RA.solo,L=raList(RA.pi),b=RA_BANK[RA.pi],mine=RA.holder===me.id,start=RA.set.lives||RA.set.hearts,alive=RA.alive.includes(me.id);
   // side panel
   $('raSideHead').textContent=solo?'Your run':`${RA.alive.length} of ${RA.order.length} still in`;
-  $('raPpl').innerHTML=RA.order.map((id,i)=>{const out=!RA.alive.includes(id);return`<li class="${RA.phase==='play'&&RA.holder===id&&RA.status==='playing'?'now':''} ${out?'out':''}">${av(RA.names[id],i)}<span>${esc(RA.names[id])}${id===me.id&&!solo?' (you)':''}<br><span class="hearts">${raHeartsTxt(RA.hearts[id],Math.max(start,RA.hearts[id]))}</span></span><span class="muted" style="font-size:13px;text-align:right">${RA.pts[id]||0} pts</span><span class="meter"><i style="width:${(RA.meter[id]||0)/RA_METER*100}%"></i></span></li>`}).join('');
+  $('raPpl').innerHTML=RA.order.map((id,i)=>{const out=!RA.alive.includes(id);return`<li class="${RA.phase==='play'&&RA.holder===id&&RA.status==='playing'?'now':''} ${out?'out':''}">${av(RA.names[id],i)}<span>${esc(RA.names[id])}${id===me.id&&!solo?' (you)':''}<br><span class="hearts">${raHeartsTxt(RA.hearts[id],Math.max(start,RA.hearts[id]))}</span></span><span class="muted" style="font-size:13px;text-align:right">${RA.pts[id]||0} pts</span><span class="meter"><i style="width:${(RA.meter[id]||0)/raLifePts(RA)*100}%"></i></span></li>`}).join('');
   // stage
   let h=`<div class="ra-top"><span class="ra-topic">${esc(b[0])}</span><span class="muted" style="color:rgba(255,255,255,.7);font-weight:700">${RA.used.length} answer${RA.used.length===1?'':'s'} so far</span></div><h2>${esc(b[1])}</h2>`;
   if(RA.phase==='play'&&RA.status==='playing'){
-    const who=mine?(solo?'Keep going before it blows!':'Your turn!'):`${esc(RA.names[RA.holder])} is holding it…`;
-    h+=`<div class="ra-hold"><div class="ra-orb" id="raOrb"></div><div><b>${who}</b><div class="muted" style="color:rgba(255,255,255,.7);font-weight:600">${solo?'Each new answer adds to your score. The fuse never stops.':mine?'Give an answer nobody has said to pass it on.':'Wait for your turn.'}</div></div></div><div class="ra-fuse"><i id="raFuseBar"></i></div>`;
-    h+=`<div class="ra-in ${mine?'':'hide'}"><input id="raIn" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Type an answer"><button id="raGo">Send</button></div><p class="ra-msg" id="raMsg"></p>`;
+    const who=mine?(solo?'Keep going before it pops!':'You’re holding the puffer!'):`${esc(RA.names[RA.holder])} is holding the puffer…`;
+    if(solo)h+=`<div class="ra-hold"><div class="ra-orb" id="raOrb"></div><div><b>${who}</b><div class="muted" style="color:rgba(255,255,255,.7);font-weight:600">Each new answer adds to your score. You never see how long the fuse has left.</div></div></div>`;
+    else{const n=RA.order.length;h+=`<div class="ra-ring">${RA.order.map((id,i)=>{const a=(i/n)*Math.PI*2-Math.PI/2,x=50+42*Math.cos(a),y=50+38*Math.sin(a),out=!RA.alive.includes(id),hold=RA.holder===id;
+      return`<div class="ra-seat ${hold?'hold':''} ${out?'out':''}" style="left:${x}%;top:${y}%">${hold?'<div class="ra-orb" id="raOrb"></div>':av(RA.names[id],i)}<b>${esc(RA.names[id])}${id===me.id?' (you)':''}</b><span class="hearts">${out?'Out':raHeartsTxt(RA.hearts[id],Math.max(start,RA.hearts[id]))}</span><span class="lb"><i style="width:${(RA.meter[id]||0)/raLifePts(RA)*100}%"></i></span></div>`}).join('')}<div class="ra-mid"><b>${who}</b><span>${mine?'Name something nobody has said to pass it on.':alive?'Type your answer now and send it when the puffer reaches you.':'You’re out. Watching.'}</span></div></div>`}
+    h+=`<div class="ra-in ${alive?'':'hide'}"><input id="raIn" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="${mine?'Type an answer':'Get your answer ready'}"><button id="raGo" ${mine?'':'class="alt"'}>${mine?'Send':'Ready'}</button></div><p class="ra-msg" id="raMsg"></p>`;
   }else if(RA.boom){
     const bm=RA.boom;
-    h+=`<div class="ra-boom"><h3>💥 ${solo?'It blew up!':`It blew up on ${esc(RA.names[bm.id])}${bm.id===me.id?' (you)':''}!`}</h3><p style="margin:0">${bm.out?(solo?'That was your last heart.':`${esc(RA.names[bm.id])} is out of hearts.`):(solo?'You lose a heart.':'They lose a heart.')}${bm.missed.length?` Rare answers nobody said: <b>${esc(bm.missed.join(', '))}</b>.`:''}</p></div>`;
-    if(RA.status==='playing')h+=`<p class="ra-msg">New prompt coming…</p>`;
+    h+=`<div class="ra-boom"><h3>💥 ${solo?'The puffer popped!':`The puffer popped on ${esc(RA.names[bm.id])}${bm.id===me.id?' (you)':''}!`}</h3><p style="margin:0">${bm.out?(solo?'That was your last life.':`${esc(RA.names[bm.id])} is out of lives.`):(solo?'You lose a life.':'They lose a life.')}${bm.missed.length?` Rare answers nobody said: <b>${esc(bm.missed.join(', '))}</b>.`:''}</p></div>`;
+    if(RA.status==='playing')h+=`<p class="ra-msg">${bm.newPrompt?'New prompt coming…':'Same prompt, new fuse. Keep going…'}</p>`;
   }
   if(RA.status==='over'){
     if(solo){const best=Math.max(+(store.get('ra_best')||0),RA.pts[me.id]||0);store.set('ra_best',best);
@@ -3329,24 +3359,25 @@ function raRender(){
     const last=RA.log[RA.log.length-1];
     if(!sameTurn&&last&&$('raMsg')){const a=L[last.ai];$('raMsg').innerHTML=`${solo?'':esc(RA.names[last.id])+': '}<b>${esc(a.name)}</b> <span class="ra-badge ra-t${a.t}">${RA_TIER[a.t][0]} +${RA_TIER[a.t][1]}</span>${last.fixed?' <span style="opacity:.75">(spelling fixed)</span>':''}${last.gain?' · heart won back!':''}`}
     else if(sameTurn&&msg&&$('raMsg'))$('raMsg').outerHTML=msg;
-    const inp=$('raIn');if(inp&&mine){if(sameTurn)inp.value=val;if(had||!sameTurn)inp.focus()}
+    const inp=$('raIn');if(inp){inp.value=val;if(had||(mine&&!sameTurn))inp.focus()}
     st.dataset.tk=String(RA.seq);
   }
   raFuseDraw();
 }
 function raRenderLobby(){
   show('v-ra-lobby');const host=RA.host===me.id,solo=RA.solo;
-  if(RA.set&&!host&&!solo){const s=RA.set;$('raGuestSet').textContent=`${s.mode==='fuse'?'Pass the Fuse':'Dive'} · ${s.cats.length===RA_TOPICS.length?'All topics':s.cats.join(', ')} · ${s.mode==='fuse'?`${s.fuse} fuse · ${s.hearts} hearts`:`${s.n} prompts · ${s.secs}s each`}`}
+  if(RA.set&&!host&&!solo){const s=RA.set;$('raGuestSet').textContent=`Puffer Party · ${s.cats.length===RA_TOPICS.length?'All topics':s.cats.join(', ')} · ${s.lives} ${s.lives===1?'life':'lives'} (max ${s.maxLives}) · ${s.lifePts} points per life · ${s.minTurn}s minimum turn · up to ${s.maxP} players`}
   else $('raGuestSet').textContent='';
   $('raSettings').classList.toggle('hide',!host);
   $('raLbCode').textContent=solo?'SOLO':RA.code;$('raCopy').parentNode.classList.toggle('hide',solo);
   $('raLbCode').nextElementSibling.nextElementSibling.textContent=solo?'Dive: one answer per prompt, sink as deep as you can. Pass the Fuse: keep naming answers before the fuse blows.':'Friends open the Game Hub, choose Rare Answers and enter the code. 2 to 10 players.';
-  $('raLbCount').textContent=solo?'Player':`Players (${RP.length}/10)`;
+  $('raLbCount').textContent=solo?'Player':`Players (${RP.length}/${(RA.set&&RA.set.maxP)||10})`;
   $('raLbPlayers').innerHTML=RP.map((p,i)=>`<li>${av(p.name,i)}<span style="flex:1">${esc(p.name)}</span>${p.id===RA.host&&!solo?'<span class="pill">Host</span>':''}${p.id===me.id?'<span class="pill">You</span>':''}</li>`).join('')||'<li class="muted">Waiting for players…</li>';
   $('raStart').classList.toggle('hide',!host);
   $('raStart').disabled=!solo&&RP.length<2;$('raStart').textContent=solo?'Start':RP.length<2?'Waiting for 2+ players':'Start game';
   $('raErrLobby').textContent=host?'':'Waiting for the host to start…';
   raCatSum();raModeUI();
+  if(host&&!solo&&RA.set&&RA.set.maxP!==+$('raMaxP').value)raSaveSet();
 }
 
 /* ================= Dive mode (one answer per prompt, rarer = deeper) ================= */
@@ -3376,7 +3407,7 @@ function dvHost(){
   if((all||late)&&!raDone.has(k)){raDone.add(k);raUpdate(dvReveal())}
 }
 function dvTick(){
-  const el=$('raClock');if(el&&RA.phase==='q'){const s=Math.max(0,Math.ceil((RA.deadline-600-Date.now())/1000));el.textContent=s;el.classList.toggle('low',s<=5)}
+  const el=$('raClock');if(el&&RA.phase==='q'){const s=Math.max(0,Math.ceil((RA.deadline-600-raNow())/1000));el.textContent=s;el.classList.toggle('low',s<=5)}
   dvHost();
 }
 function dvNext(){
@@ -3387,7 +3418,7 @@ function dvNext(){
 async function dvSubmit(){
   const inp=$('raIn');if(!inp||!RA||RA.phase!=='q'||dvAnsOf(me.id))return;
   const txt=inp.value.trim();if(!txt)return;const msg=$('raMsg'),pi=RA.qs[RA.qi];
-  if(Date.now()>RA.deadline-600){msg.textContent='Time’s up.';msg.className='ra-msg bad';return}
+  if(raNow()>RA.deadline-600){msg.textContent='Time’s up.';msg.className='ra-msg bad';return}
   const m=raMatch(pi,txt);
   if(!m){msg.textContent=`“${txt}” isn’t on our list. Try another before time runs out.`;msg.className='ra-msg bad';inp.select();return}
   if(m.tie){msg.textContent='That’s close to more than one answer. Check your spelling.';msg.className='ra-msg bad';inp.select();return}
